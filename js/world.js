@@ -129,11 +129,12 @@ export function createWorld(scene) {
   makeShelf(-1);makeShelf(1);
   productNames.forEach((name,i)=>{
     const side=i<8?-1:1,slot=i%8;
-    const x=shopX+side*16.9,z=shopZ-10.5+slot*2.8;
+    const x=shopX+side*18.25,z=shopZ-10.5+slot*2.8;
     const group=new THREE.Group();
+    const model=new THREE.Group();
     const addPart=(geometry,mat,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{
       const mesh=new THREE.Mesh(geometry,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);
-      mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
+      mesh.castShadow=true;mesh.receiveShadow=true;model.add(mesh);return mesh;
     };
     const colored=material(productColors[i],.72), green=material(0x397b3d), cream=material(0xf4e8c9);
     const bottle=(color)=>{
@@ -207,14 +208,29 @@ export function createWorld(scene) {
         addPart(new THREE.SphereGeometry(.07,8,6),green,0,.82,0,.8,.35,.8);
         break;
     }
+    // Her ürün üç raf seviyesinde 3-4 adet görünür; bu görseller stoktan ayrı tutulur.
+    const shelfLevels=[.82,1.87,2.92];
+    shelfLevels.forEach((level,tier)=>{
+      const count=(i+tier)%2===0?4:3;
+      const offsets=count===4?[-.78,-.26,.26,.78]:[-.65,0,.65];
+      offsets.forEach(offset=>{
+        const copy=model.clone(true);
+        copy.scale.setScalar(.48);
+        copy.position.set(offset,level,0);
+        group.add(copy);
+      });
+    });
+
     const labelCanvas=document.createElement('canvas');labelCanvas.width=384;labelCanvas.height=96;
     const labelCtx=labelCanvas.getContext('2d');
     const drawLabel=(stock)=>{labelCtx.clearRect(0,0,384,96);labelCtx.fillStyle='#49372b';labelCtx.fillRect(0,0,384,96);labelCtx.fillStyle='#fff8e8';labelCtx.font='bold 35px Arial';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(name+'  ₺'+productPrices[i]+'/'+productUnits[i],192,34);labelCtx.font='bold 24px Arial';labelCtx.fillText('Stok: '+stock,192,73);labelTexture.needsUpdate=true;};
     const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
-    const label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture,transparent:true,depthWrite:false}));
-    label.position.set(0,1.18,.12);label.scale.set(1.8,.45,1);group.add(label);
-    group.position.set(x,.72,z);scene.add(group);
-    const item={id:name,name,price:productPrices[i],unit:productUnits[i],stock:99,mesh:group,position:new THREE.Vector3(x,0,z),collected:false,refreshLabel:drawLabel};
+    shelfLevels.forEach(level=>{
+      const label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture,transparent:true,depthWrite:false}));
+      label.position.set(-side*.98,level+.5,.5);label.scale.set(1.35,.34,1);group.add(label);
+    });
+    group.position.set(x,0,z);scene.add(group);
+    const item={id:name,name,price:productPrices[i],unit:productUnits[i],stock:300,mesh:group,position:new THREE.Vector3(x,0,z),collected:false,refreshLabel:drawLabel};
     drawLabel(item.stock);marketItems.push(item);
   });
   const till=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.2,2),darkWood);till.position.set(shopX,.6,shopZ-12.5);till.castShadow=true;scene.add(till);
