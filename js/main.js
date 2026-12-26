@@ -1,8 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=17';
-import { createPlayer, updatePlayer } from './player.js?v=8';
-import { createControls } from './controls.js?v=7';
-import { updateCamera } from './camera.js?v=5';
+import { createWorld } from './world.js?v=18';
+import { createPlayer, updatePlayer } from './player.js?v=9';
+import { createControls } from './controls.js?v=8';
+import { updateCamera } from './camera.js?v=6';
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91d7f5);
