@@ -9,6 +9,7 @@ export function createWorld(scene) {
   const roof = material(0xa94f3d), darkWood = material(0x68432d);
   const glass = new THREE.MeshStandardMaterial({ color:0x8bd5e8, roughness:.25 });
   const white = material(0xf4e8c9), pathMat = material(0xc5ad79);
+  const colliders=[];
 
   const sea = new THREE.Mesh(new THREE.CircleGeometry(230,64), new THREE.MeshStandardMaterial({color:0x45a9c2,roughness:.35}));
   sea.rotation.x = -Math.PI/2; sea.position.y = -5.25; scene.add(sea);
@@ -38,6 +39,7 @@ export function createWorld(scene) {
       crown.position.y=(2+i*.72)*s; crown.castShadow=true; group.add(crown);
     }
     group.position.set(x,0,z); group.rotation.y=(x*13+z*7)%6; scene.add(group);
+    colliders.push({type:'circle',x,z,radius:1.05*s});
   }
   for(let i=0;i<78;i++){
     const a=Math.random()*Math.PI*2,r=15+Math.random()*33,x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -73,6 +75,7 @@ export function createWorld(scene) {
   const chimney=new THREE.Mesh(new THREE.BoxGeometry(.7,2,.7),material(0x87584a));
   chimney.position.set(1.7,5.1,-1); chimney.castShadow=true; cabin.add(chimney);
   cabin.position.set(8,0,-8); scene.add(cabin);
+  colliders.push({type:'rect',minX:5.0,maxX:11.0,minZ:-10.5,maxZ:-5.5});
 
   const cloudMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
   for(let i=0;i<9;i++){
@@ -84,4 +87,5 @@ export function createWorld(scene) {
     cloud.position.set(-65+i*17,25+(i%3)*4,-45-(i%2)*22);
     cloud.scale.setScalar(.8+(i%3)*.18); scene.add(cloud);
   }
+  return colliders;
 }
