@@ -1,0 +1,53 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+export function createPlayer(scene) {
+  const player = new THREE.Group();
+  const shirt = new THREE.MeshStandardMaterial({color:0x2878d0});
+  const pants = new THREE.MeshStandardMaterial({color:0x27334b});
+  const skin = new THREE.MeshStandardMaterial({color:0xf0c49b});
+  const shoe = new THREE.MeshStandardMaterial({color:0x292b32});
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),shirt);
+  body.position.y=1.15; body.castShadow=true; player.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),skin);
+  head.position.y=2.05; head.castShadow=true; player.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(.39,10,7,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x493329}));
+  hair.position.y=2.18; hair.castShadow=true; player.add(hair);
+  const legs=[];
+  for(const x of [-.22,.22]){
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.65,.25),pants);
+    leg.position.set(x,.42,0); leg.castShadow=true; player.add(leg); legs.push(leg);
+    const foot=new THREE.Mesh(new THREE.BoxGeometry(.24,.16,.38),shoe);
+    foot.position.set(x,.12,.08); foot.castShadow=true; player.add(foot);
+  }
+  scene.add(player);
+  return { player, legs, velocityY:0, onGround:true };
+}
+
+export function updatePlayer(state, input, cameraYaw, delta) {
+  const {player,legs}=state;
+  const length=Math.hypot(input.x,input.forward);
+  let moveX=0,moveZ=0;
+  if(length>.05){
+    const ix=input.x/Math.max(1,length), iz=input.forward/Math.max(1,length);
+    const cos=Math.cos(cameraYaw), sin=Math.sin(cameraYaw);
+    moveX=ix*cos-iz*sin; moveZ=-ix*sin-iz*cos;
+  }
+  const speed=input.running?10:6;
+  if(length>.05){
+    player.position.x+=moveX*speed*delta;
+    player.position.z+=moveZ*speed*delta;
+    player.rotation.y=Math.atan2(moveX,moveZ);
+    const swing=Math.sin(performance.now()*.012*(input.running?1.6:1))*Math.min(1,length)*.45;
+    legs[0].rotation.x=swing; legs[1].rotation.x=-swing;
+  }else{
+    legs[0].rotation.x*=.8; legs[1].rotation.x*=.8;
+  }
+  const distance=Math.hypot(player.position.x,player.position.z);
+  if(distance>49){player.position.x*=49/distance;player.position.z*=49/distance;}
+  state.velocityY-=20*delta;
+  player.position.y+=state.velocityY*delta;
+  if(player.position.y<=0){player.position.y=0;state.velocityY=0;state.onGround=true;}
+}
+export function jumpPlayer(state){
+  if(state.onGround){state.velocityY=8;state.onGround=false;}
+}
