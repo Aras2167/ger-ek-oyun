@@ -17,3 +17,7 @@ canvas:active{cursor:grabbing}
 #questPanel ul{margin:7px 0;padding-left:20px}
 #questPanel small{display:block;margin-top:7px;opacity:.9}
 #questPanel[hidden]{display:none}
+
+#dialogue{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);width:min(88vw,420px);padding:13px 16px;border:2px solid #fff;border-radius:13px;background:#173b2bf2;color:#fff;text-align:center;font-size:14px;line-height:1.4;z-index:6;box-shadow:0 4px 16px #1238;pointer-events:none}
+#dialogue[hidden]{display:none}
+#interact{bottom:185px;min-width:170px}
