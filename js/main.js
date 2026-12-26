@@ -172,15 +172,15 @@ function interact(){
     }else{
       const total=basketTotal();
       if(!Object.keys(basket).some(name=>basket[name]>0)){
-        showDialogue('Kasiyer: Sepetinde ürün görünmüyor. Ürünleri önce sepete eklemelisin.',[{label:'Anladım',say:'Önce ürünleri alacağım.',answer:'Kasiyer: Tamamdır, kolay gelsin.'}]);
+        questState='return';
+        showDialogue('Kasiyer: Sepetinde ürün yok. Ödeme alınmadı; yine de çıkabilirsin.',[{label:'Teşekkürler',say:'Teşekkür ederim.',answer:'Kasiyer: İyi günler!'}]);
       }else if(wallet<total){
         showDialogue('Kasiyer: Sepet toplamı ₺'+total+'. Cüzdanında ₺'+wallet+' var. Birkaç ürünü çıkarabilirsin.',[{label:'Sepete geri dön',say:'Biraz ürün azaltacağım.',answer:'Kasiyer: Tabii, ürünleri rafa geri bırakabilirsin.'}]);
       }else{
         wallet-=total;totalSpent+=total;
         for(const [name,qty] of Object.entries(basket))purchasedCounts[name]=(purchasedCounts[name]||0)+qty;
-        const missing=shoppingList.filter(item=>countPurchased(item.name)+(basket[item.name]||0)<item.quantity);
         questState='return';
-        showDialogue('Kasiyer: Sepetindeki '+Object.values(basket).reduce((a,b)=>a+b,0)+' ürünün ödemesi alındı. Toplam ₺'+total+'. '+(missing.length?'Eksik alışveriş kalemlerin olabilir; yine de çıkabilirsin.':'Ödemen tamamlandı.')+' İyi günler!',[{label:'Teşekkürler',say:'Teşekkür ederim, iyi günler.',answer:'Kasiyer: Güle güle!'}]);
+        showDialogue('Kasiyer: Sepetindeki '+Object.values(basket).reduce((a,b)=>a+b,0)+' ürünün ödemesi alındı. Toplam ₺'+total+'. Ödemen tamamlandı, iyi günler!',[{label:'Teşekkürler',say:'Teşekkür ederim, iyi günler.',answer:'Kasiyer: Güle güle!'}]);
         for(const key of Object.keys(basket))delete basket[key];
       }
     }
