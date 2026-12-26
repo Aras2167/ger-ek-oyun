@@ -47,6 +47,13 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[]) {
           const nearZ=Math.max(obstacle.minZ,Math.min(z,obstacle.maxZ));
           const dx=x-nearX,dz=z-nearZ;
           if(dx*dx+dz*dz<radius*radius)return true;
+        }else if(obstacle.type==='orientedRect'){
+          const dx=x-obstacle.x,dz=z-obstacle.z,c=Math.cos(obstacle.yaw),s=Math.sin(obstacle.yaw);
+          const localX=dx*c-dz*s,localZ=dx*s+dz*c;
+          const nearX=Math.max(-obstacle.width/2,Math.min(localX,obstacle.width/2));
+          const nearZ=Math.max(-obstacle.depth/2,Math.min(localZ,obstacle.depth/2));
+          const ox=localX-nearX,oz=localZ-nearZ;
+          if(ox*ox+oz*oz<radius*radius)return true;
         }
       }
       return false;
