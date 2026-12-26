@@ -145,7 +145,8 @@ export function createWorld(scene) {
   cashier.position.set(shopX+7,0,shopZ-4.5);cashier.rotation.y=Math.PI;scene.add(cashier);
   const shopLight=new THREE.PointLight(0xffe2b0,110,38,2);shopLight.position.set(shopX,6,shopZ);scene.add(shopLight);
   scene.userData.marketItems=marketItems;
-  const marketEntry=localToWorld(0,5.3);\n  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+7.5,entryX:marketEntry.x,entryZ:marketEntry.z,cashierX:shopX+7,cashierZ:shopZ-4.5};
+  const marketEntry=localToWorld(0,5.3);
+  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+7.5,entryX:marketEntry.x,entryZ:marketEntry.z,cashierX:shopX+7,cashierZ:shopZ-4.5};
   // İç market duvarları ve kapı boşluğu için çarpışma sınırları.
   colliders.push(
     {type:'rect',minX:shopX-13.3,maxX:shopX-12.7,minZ:shopZ-10,maxZ:shopZ+10},
