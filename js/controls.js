@@ -34,40 +34,44 @@ export function createControls(renderer, playerState) {
 
   const canvas=renderer.domElement;
   canvas.style.touchAction='none';
+  document.body.style.touchAction='none';
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
-  // Touch camera control: one finger on the open game area.
-  // Ignore the joystick and on-screen action buttons.
-  function isGameArea(target){
-    return target===canvas;
+  // Listen at document level so mobile browsers and overlays do not
+  // prevent the game surface from receiving camera drag movements.
+  let cameraPointerId=null;
+  function isControlElement(target){
+    return !!(target && target.closest && target.closest('#joy,#run,#jump'));
   }
   function beginCameraDrag(e){
     const touch=e.pointerType==='touch';
     const mouse=e.pointerType==='mouse'&&e.button===2;
     if(!touch&&!mouse)return;
-    if(touch&&!isGameArea(e.target))return;
+    if(touch&&isControlElement(e.target))return;
     e.preventDefault();
     draggingCamera=true;
+    cameraPointerId=e.pointerId;
     lastX=e.clientX;
     lastY=e.clientY;
-    if(canvas.setPointerCapture && e.target===canvas){
-      try{canvas.setPointerCapture(e.pointerId);}catch(_){}
-    }
   }
   function moveCameraDrag(e){
-    if(!draggingCamera)return;
+    if(!draggingCamera||e.pointerId!==cameraPointerId)return;
     e.preventDefault();
     const dx=e.clientX-lastX,dy=e.clientY-lastY;
     lastX=e.clientX;lastY=e.clientY;
-    cameraYaw-=dx*.009;
-    cameraPitch=Math.max(.12,Math.min(1.12,cameraPitch+dy*.006));
+    cameraYaw-=dx*.012;
+    cameraPitch=Math.max(.12,Math.min(1.12,cameraPitch+dy*.008));
   }
-  function stopDrag(){draggingCamera=false;}
-  canvas.addEventListener('pointerdown',beginCameraDrag,{passive:false});
-  canvas.addEventListener('pointermove',moveCameraDrag,{passive:false});
-  canvas.addEventListener('pointerup',stopDrag);
-  canvas.addEventListener('pointercancel',stopDrag);
-  addEventListener('blur',stopDrag);
+  function stopDrag(e){
+    if(e && e.pointerId!==cameraPointerId)return;
+    draggingCamera=false;
+    cameraPointerId=null;
+  }
+  document.addEventListener('pointerdown',beginCameraDrag,{capture:true,passive:false});
+  document.addEventListener('pointermove',moveCameraDrag,{capture:true,passive:false});
+  document.addEventListener('pointerup',stopDrag,true);
+  document.addEventListener('pointercancel',stopDrag,true);
+  addEventListener('blur',()=>stopDrag());
 
   return {
     getCamera(){return {yaw:cameraYaw,pitch:cameraPitch};},
