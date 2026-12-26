@@ -119,7 +119,14 @@ export function createWorld(scene) {
     const group=new THREE.Group();
     const box=new THREE.Mesh(new THREE.BoxGeometry(.72,.72,.72),material(productColors[i]));box.position.y=.45;box.castShadow=true;group.add(box);
     const cap=new THREE.Mesh(new THREE.BoxGeometry(.74,.12,.74),white);cap.position.y=.84;group.add(cap);
-    group.position.set(x,1.65,z);scene.add(group);
+    group.position.set(x,1.65,z);
+    const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
+    const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#49372b';labelCtx.fillRect(0,0,256,64);
+    labelCtx.fillStyle='#fff8e8';labelCtx.font='bold 30px Arial';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(name,128,33);
+    const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
+    const label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture,transparent:true,depthWrite:false}));
+    label.position.set(0,1.2,0);label.scale.set(1.35,.34,1);group.add(label);
+    scene.add(group);
     marketItems.push({name,mesh:group,position:new THREE.Vector3(x,0,z),collected:false});
   });
   // Kasa ve kasiyer.
