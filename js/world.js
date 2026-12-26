@@ -70,7 +70,7 @@ export function createWorld(scene) {
   // Açık duran kapı kanadı ve kapı kasası.
   wallPart(-1.18,1.45,2.34,.16,2.9,.22,darkWood);
   wallPart(1.18,1.45,2.34,.16,2.9,.22,darkWood);
-  const shopDoor=new THREE.Mesh(new THREE.BoxGeometry(1.9,2.65,.14),darkWood);
+  const shopDoor=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.65,.14),darkWood);
   shopDoor.position.set(-.88,1.32,1.72);shopDoor.rotation.y=-.75;shopDoor.castShadow=true;market.add(shopDoor);
   const doorGlass=new THREE.Mesh(new THREE.BoxGeometry(.95,.9,.04),glass);
   doorGlass.position.set(-.88,1.75,1.62);doorGlass.rotation.y=-.75;market.add(doorGlass);
@@ -92,68 +92,75 @@ export function createWorld(scene) {
   addMarketCollider(0,-2.5,7,.35);addMarketCollider(-3.5,0,.35,5);addMarketCollider(3.5,0,.35,5);
   addMarketCollider(-2.35,2.5,2.3,.35);addMarketCollider(2.35,2.5,2.3,.35);
 
-  // Market içi: ayrı bir mekân, raflar, tek tek alınabilen ürünler ve kasa.
+  // Geniş market içi: üç uzun raf sırası, çoklu stok ve geniş koridorlar.
   const shopX=600,shopZ=500,shopFloor=material(0xc9b99b),shopInteriorWall=material(0xe8dfcf),shelfMat=material(0x80583b);
-  const shopGround=new THREE.Mesh(new THREE.BoxGeometry(26,.5,20),shopFloor);shopGround.position.set(shopX,-.28,shopZ);shopGround.receiveShadow=true;scene.add(shopGround);
-  const shopWall=(x,y,z,w,h,d)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),shopInteriorWall);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);};
-  shopWall(shopX,3.5,shopZ-10,26,7,.5);shopWall(shopX-13,3.5,shopZ, .5,7,20);shopWall(shopX+13,3.5,shopZ,.5,7,20);
-  // Ön cephede yalnızca kapı genişliğinde gerçek bir açıklık bırak.
-  shopWall(shopX-6.975,3.5,shopZ+10,12.05,7,.5);
-  shopWall(shopX+6.975,3.5,shopZ+10,12.05,7,.5);
-  shopWall(shopX,4.825,shopZ+10,1.9,4.35,.5);
-  const shopCeiling=new THREE.Mesh(new THREE.BoxGeometry(26,.4,20),material(0x6a5a49));shopCeiling.position.set(shopX,7.1,shopZ);scene.add(shopCeiling);
-  // İçeriden de görünen giriş kapısı, açık kanat ve parlak kapı kasası.
-  const innerDoor=new THREE.Mesh(new THREE.BoxGeometry(1.9,2.65,.14),darkWood);innerDoor.position.set(shopX-.9,1.35,shopZ+9.72);innerDoor.rotation.y=-.75;innerDoor.castShadow=true;scene.add(innerDoor);
+  const shopGround=new THREE.Mesh(new THREE.BoxGeometry(36,.5,28),shopFloor);shopGround.position.set(shopX,-.28,shopZ);shopGround.receiveShadow=true;scene.add(shopGround);
+  const shopWall=(x,y,z,w,h,d,mat=shopInteriorWall)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);};
+  shopWall(shopX,3.5,shopZ-14,36,7,.5);
+  shopWall(shopX-18,3.5,shopZ,.5,7,28);shopWall(shopX+18,3.5,shopZ,.5,7,28);
+  shopWall(shopX-9.525,3.5,shopZ+14,16.95,7,.5);shopWall(shopX+9.525,3.5,shopZ+14,16.95,7,.5);
+  shopWall(shopX,4.825,shopZ+14,2.1,4.35,.5);
+  const shopCeiling=new THREE.Mesh(new THREE.BoxGeometry(36,.4,28),material(0x6a5a49));shopCeiling.position.set(shopX,7.1,shopZ);scene.add(shopCeiling);
+  const innerDoor=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.65,.14),darkWood);innerDoor.position.set(shopX-1,1.35,shopZ+13.72);innerDoor.rotation.y=-.75;innerDoor.castShadow=true;scene.add(innerDoor);
   const innerFrameMat=material(0x68432d);
-  for(const dx of [-1.05,1.05]){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,3,.2),innerFrameMat);post.position.set(shopX+dx,1.5,shopZ+9.72);scene.add(post);}
-  const topFrame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.18,.2),innerFrameMat);topFrame.position.set(shopX,2.95,shopZ+9.72);scene.add(topFrame);
-  const shelfPositions=[shopZ-4,shopZ+1.5];
-  for(const z of shelfPositions){
-    const rack=new THREE.Group();
-    const back=new THREE.Mesh(new THREE.BoxGeometry(11,2.5,.22),shelfMat);back.position.y=1.25;rack.add(back);
-    for(const y of [.65,1.55,2.35]){const plank=new THREE.Mesh(new THREE.BoxGeometry(11,.14,1.05),darkWood);plank.position.set(0,y,.35);plank.castShadow=true;rack.add(plank);}
+  for(const dx of [-1.15,1.15]){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,3,.2),innerFrameMat);post.position.set(shopX+dx,1.5,shopZ+13.72);scene.add(post);}
+  const topFrame=new THREE.Mesh(new THREE.BoxGeometry(2.7,.18,.2),innerFrameMat);topFrame.position.set(shopX,2.95,shopZ+13.72);scene.add(topFrame);
+  const shelfPositions=[shopZ-7,shopZ,shopZ+7];
+  for(let r=0;r<shelfPositions.length;r++){
+    const z=shelfPositions[r],rack=new THREE.Group();
+    const back=new THREE.Mesh(new THREE.BoxGeometry(16,2.8,.24),shelfMat);back.position.y=1.4;back.castShadow=true;rack.add(back);
+    for(const y of [.65,1.55,2.45]){
+      const plank=new THREE.Mesh(new THREE.BoxGeometry(16,.16,1.05),darkWood);plank.position.set(0,y,.45);plank.castShadow=true;plank.receiveShadow=true;rack.add(plank);
+      const frontLip=new THREE.Mesh(new THREE.BoxGeometry(16,.12,.12),material(0xb58a5b));frontLip.position.set(0,y+.12,.94);rack.add(frontLip);
+    }
     rack.position.set(shopX,0,z);scene.add(rack);
+    const header=new THREE.Mesh(new THREE.BoxGeometry(16,.48,.2),material(r===0?0x477b50:r===1?0x426f91:0xa66b39));
+    header.position.set(shopX,3.15,z+.35);scene.add(header);
   }
   const productColors=[0xd69a36,0x8bc8e8,0xf0e6c9,0xd94b3d,0xe7c44d,0xf2a4b4,0xd6b58b,0xc7a56b,0xe8d05c,0x58a9d4,0xe8e1cf,0x9c7446,0x4d9b55,0xef8c36];
   const productNames=['Ekmek','Süt','Yumurta','Elma','Peynir','Domates','Makarna','Pirinç','Muz','Su','Yoğurt','Patates','Salatalık','Portakal'];
+  const productPrices=[18,32,45,12,58,16,28,35,14,10,30,15,13,17];
   const marketItems=[];
   productNames.forEach((name,i)=>{
-    const row=i<7?0:1,col=i%7,x=shopX-4.8+col*1.6,z=shelfPositions[row]+(row===0?.72:.72);
-    const group=new THREE.Group();
-    const box=new THREE.Mesh(new THREE.BoxGeometry(.72,.72,.72),material(productColors[i]));box.position.y=.45;box.castShadow=true;group.add(box);
-    const cap=new THREE.Mesh(new THREE.BoxGeometry(.74,.12,.74),white);cap.position.y=.84;group.add(cap);
-    group.position.set(x,1.65,z);
-    const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
-    const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#49372b';labelCtx.fillRect(0,0,256,64);
-    labelCtx.fillStyle='#fff8e8';labelCtx.font='bold 30px Arial';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(name,128,33);
-    const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
-    const label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture,transparent:true,depthWrite:false}));
-    label.position.set(0,1.2,0);label.scale.set(1.35,.34,1);group.add(label);
-    scene.add(group);
-    marketItems.push({name,mesh:group,position:new THREE.Vector3(x,0,z),collected:false});
+    for(let unit=0;unit<3;unit++){
+      const row=Math.floor(i/5),col=i%5;
+      const shelfRow=(row+unit)%3;
+      const x=shopX-6.4+col*3.2;
+      const z=shelfPositions[shelfRow]+1.12;
+      const group=new THREE.Group();
+      const box=new THREE.Mesh(new THREE.BoxGeometry(.9,.82,.78),material(productColors[i]));
+      box.position.y=.46;box.castShadow=true;box.receiveShadow=true;group.add(box);
+      const band=new THREE.Mesh(new THREE.BoxGeometry(.94,.16,.82),white);band.position.y=.72;group.add(band);
+      const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
+      const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#49372b';labelCtx.fillRect(0,0,256,64);
+      labelCtx.fillStyle='#fff8e8';labelCtx.font='bold 29px Arial';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(name+'  ₺'+productPrices[i],128,33);
+      const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
+      const label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture,transparent:true,depthWrite:false}));
+      label.position.set(0,1.15,0);label.scale.set(1.55,.38,1);group.add(label);
+      group.position.set(x,1.78,z+(unit-1)*.18);scene.add(group);
+      marketItems.push({id:name+'-'+unit,name,price:productPrices[i],mesh:group,position:new THREE.Vector3(x,0,z+(unit-1)*.18),collected:false});
+    }
   });
-  // Rafların arka panelleri çarpışmalı; ürünlere ön taraftan yaklaşılır.
-  for(const z of shelfPositions){
-    colliders.push({type:'rect',minX:shopX-5.5,maxX:shopX+5.5,minZ:z-.12,maxZ:z+.12});
-  }
-  // Kasa ve kasiyer.
-  const till=new THREE.Mesh(new THREE.BoxGeometry(4,1.15,1.5),darkWood);till.position.set(shopX+7,.58,shopZ-6);till.castShadow=true;scene.add(till);
-  const tillTop=new THREE.Mesh(new THREE.BoxGeometry(4.1,.12,1.6),material(0x4c3428));tillTop.position.set(shopX+7,1.2,shopZ-6);scene.add(tillTop);
+  for(const z of shelfPositions)colliders.push({type:'rect',minX:shopX-8,maxX:shopX+8,minZ:z-.14,maxZ:z+.14});
+  // Kasa, kasiyer ve market içi yönlendirme.
+  const till=new THREE.Mesh(new THREE.BoxGeometry(4.5,1.15,1.7),darkWood);till.position.set(shopX+14,.58,shopZ-10);till.castShadow=true;scene.add(till);
+  const tillTop=new THREE.Mesh(new THREE.BoxGeometry(4.6,.14,1.8),material(0x4c3428));tillTop.position.set(shopX+14,1.2,shopZ-10);scene.add(tillTop);
+  const tillScreen=new THREE.Mesh(new THREE.BoxGeometry(.75,.55,.12),material(0x263b43));tillScreen.position.set(shopX+13,1.55,shopZ-10.2);scene.add(tillScreen);
   const cashier=new THREE.Group();
   const cashierBody=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),material(0x3b7c9d));cashierBody.position.y=1.1;cashier.add(cashierBody);
   const cashierHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),material(0xe9b995));cashierHead.position.y=2;cashier.add(cashierHead);
-  cashier.position.set(shopX+7,0,shopZ-4.5);cashier.rotation.y=Math.PI;scene.add(cashier);
-  const shopLight=new THREE.PointLight(0xffe2b0,110,38,2);shopLight.position.set(shopX,6,shopZ);scene.add(shopLight);
+  cashier.position.set(shopX+14,0,shopZ-8.3);cashier.rotation.y=Math.PI;scene.add(cashier);
+  const shopLight=new THREE.PointLight(0xffe2b0,150,48,2);shopLight.position.set(shopX,6,shopZ);scene.add(shopLight);
+  const shopLamp=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),material(0xffe6b3));shopLamp.position.set(shopX,6.65,shopZ);scene.add(shopLamp);
   scene.userData.marketItems=marketItems;
   const marketEntry=localToWorld(0,5.3);
-  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+7.5,entryX:marketEntry.x,entryZ:marketEntry.z,cashierX:shopX+7,cashierZ:shopZ-4.5};
-  // İç market duvarları ve kapı boşluğu için çarpışma sınırları.
+  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+11.5,entryX:marketEntry.x,entryZ:marketEntry.z,cashierX:shopX+14,cashierZ:shopZ-8.3};
   colliders.push(
-    {type:'rect',minX:shopX-13.3,maxX:shopX-12.7,minZ:shopZ-10,maxZ:shopZ+10},
-    {type:'rect',minX:shopX+12.7,maxX:shopX+13.3,minZ:shopZ-10,maxZ:shopZ+10},
-    {type:'rect',minX:shopX-13,maxX:shopX+13,minZ:shopZ-10.3,maxZ:shopZ-9.7},
-    {type:'rect',minX:shopX-13,maxX:shopX-.95,minZ:shopZ+9.7,maxZ:shopZ+10.3},
-    {type:'rect',minX:shopX+.95,maxX:shopX+13,minZ:shopZ+9.7,maxZ:shopZ+10.3}
+    {type:'rect',minX:shopX-18.3,maxX:shopX-17.7,minZ:shopZ-14,maxZ:shopZ+14},
+    {type:'rect',minX:shopX+17.7,maxX:shopX+18.3,minZ:shopZ-14,maxZ:shopZ+14},
+    {type:'rect',minX:shopX-18,maxX:shopX+18,minZ:shopZ-14.3,maxZ:shopZ-13.7},
+    {type:'rect',minX:shopX-18,maxX:shopX-1.05,minZ:shopZ+13.7,maxZ:shopZ+14.3},
+    {type:'rect',minX:shopX+1.05,maxX:shopX+18,minZ:shopZ+13.7,maxZ:shopZ+14.3}
   );
 
   // Ana adadaki ev: kapısı kapalı, yalnızca etkileşimle girilebilir.
