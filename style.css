@@ -1,0 +1,12 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91d7f5;font-family:Arial,sans-serif;touch-action:none;user-select:none}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+#hud{position:fixed;top:12px;left:12px;color:#fff;text-shadow:0 2px 5px #173b2b;font-weight:bold;background:#173b2bcc;padding:11px 15px;border:1px solid #ffffff55;border-radius:13px;z-index:2;backdrop-filter:blur(5px)}
+#hud small{font-weight:normal}
+#help{position:fixed;top:12px;right:12px;color:white;text-shadow:0 2px 4px #234;background:#173b2bcc;padding:10px 12px;border:1px solid #ffffff55;border-radius:12px;font-size:12px;line-height:1.5;z-index:2;backdrop-filter:blur(5px)}
+#joy{position:fixed;left:22px;bottom:25px;width:130px;height:130px;border-radius:50%;background:#ffffff38;border:2px solid #ffffffaa;z-index:3;box-shadow:0 4px 16px #1235}
+#stick{position:absolute;left:39px;top:39px;width:48px;height:48px;border-radius:50%;background:#ffffffbb;border:2px solid white;box-shadow:0 2px 8px #1236}
+#jump,#run{position:fixed;right:24px;width:72px;height:72px;border:2px solid #ffffffdd;border-radius:50%;background:#19734ddd;color:white;font-weight:bold;font-size:13px;z-index:3;box-shadow:0 4px 14px #1235}
+#jump{bottom:35px}#run{bottom:120px;background:#315b9ddd}
+@media(orientation:portrait){#help{font-size:10px}}
