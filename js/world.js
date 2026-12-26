@@ -97,12 +97,15 @@ export function createWorld(scene) {
   const shopGround=new THREE.Mesh(new THREE.BoxGeometry(26,.5,20),shopFloor);shopGround.position.set(shopX,-.28,shopZ);shopGround.receiveShadow=true;scene.add(shopGround);
   const shopWall=(x,y,z,w,h,d)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),shopInteriorWall);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);};
   shopWall(shopX,3.5,shopZ-10,26,7,.5);shopWall(shopX-13,3.5,shopZ, .5,7,20);shopWall(shopX+13,3.5,shopZ,.5,7,20);
-  shopWall(shopX-10,3.5,shopZ+10,6,7,.5);shopWall(shopX+10,3.5,shopZ+10,6,7,.5);shopWall(shopX,6.6,shopZ+10,14,.8,.5);
+  // Ön cephede yalnızca kapı genişliğinde gerçek bir açıklık bırak.
+  shopWall(shopX-6.975,3.5,shopZ+10,12.05,7,.5);
+  shopWall(shopX+6.975,3.5,shopZ+10,12.05,7,.5);
+  shopWall(shopX,4.825,shopZ+10,1.9,4.35,.5);
   const shopCeiling=new THREE.Mesh(new THREE.BoxGeometry(26,.4,20),material(0x6a5a49));shopCeiling.position.set(shopX,7.1,shopZ);scene.add(shopCeiling);
   // İçeriden de görünen giriş kapısı, açık kanat ve parlak kapı kasası.
   const innerDoor=new THREE.Mesh(new THREE.BoxGeometry(1.9,2.65,.14),darkWood);innerDoor.position.set(shopX-.9,1.35,shopZ+9.72);innerDoor.rotation.y=-.75;innerDoor.castShadow=true;scene.add(innerDoor);
   const innerFrameMat=material(0x68432d);
-  for(const dx of [-1.2,1.2]){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,3,.2),innerFrameMat);post.position.set(shopX+dx,1.5,shopZ+9.72);scene.add(post);}
+  for(const dx of [-1.05,1.05]){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,3,.2),innerFrameMat);post.position.set(shopX+dx,1.5,shopZ+9.72);scene.add(post);}
   const topFrame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.18,.2),innerFrameMat);topFrame.position.set(shopX,2.95,shopZ+9.72);scene.add(topFrame);
   const shelfPositions=[shopZ-4,shopZ+1.5];
   for(const z of shelfPositions){
@@ -142,14 +145,14 @@ export function createWorld(scene) {
   cashier.position.set(shopX+7,0,shopZ-4.5);cashier.rotation.y=Math.PI;scene.add(cashier);
   const shopLight=new THREE.PointLight(0xffe2b0,110,38,2);shopLight.position.set(shopX,6,shopZ);scene.add(shopLight);
   scene.userData.marketItems=marketItems;
-  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+7.5,cashierX:shopX+7,cashierZ:shopZ-4.5};
+  const marketEntry=localToWorld(0,5.3);\n  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+7.5,entryX:marketEntry.x,entryZ:marketEntry.z,cashierX:shopX+7,cashierZ:shopZ-4.5};
   // İç market duvarları ve kapı boşluğu için çarpışma sınırları.
   colliders.push(
     {type:'rect',minX:shopX-13.3,maxX:shopX-12.7,minZ:shopZ-10,maxZ:shopZ+10},
     {type:'rect',minX:shopX+12.7,maxX:shopX+13.3,minZ:shopZ-10,maxZ:shopZ+10},
     {type:'rect',minX:shopX-13,maxX:shopX+13,minZ:shopZ-10.3,maxZ:shopZ-9.7},
-    {type:'rect',minX:shopX-13,maxX:shopX-1.3,minZ:shopZ+9.7,maxZ:shopZ+10.3},
-    {type:'rect',minX:shopX+1.3,maxX:shopX+13,minZ:shopZ+9.7,maxZ:shopZ+10.3}
+    {type:'rect',minX:shopX-13,maxX:shopX-.95,minZ:shopZ+9.7,maxZ:shopZ+10.3},
+    {type:'rect',minX:shopX+.95,maxX:shopX+13,minZ:shopZ+9.7,maxZ:shopZ+10.3}
   );
 
   // Ana adadaki ev: kapısı kapalı, yalnızca etkileşimle girilebilir.
