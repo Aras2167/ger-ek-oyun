@@ -90,7 +90,7 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groun
     player.rotation.y=Math.atan2(moveX,moveZ);
     const swing=Math.sin(performance.now()*.012*(input.running?1.6:1))*Math.min(1,length)*.45;
     legs[0].rotation.x=swing; legs[1].rotation.x=-swing;
-  }else{
+  }else if(!state.seated){
     legs[0].rotation.x*=.8; legs[1].rotation.x*=.8;
   }
   // Ana adanın sınırı yalnızca ana ada bölgesinde uygulanır; uzak ev alanı serbesttir.
