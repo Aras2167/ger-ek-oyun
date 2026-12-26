@@ -137,7 +137,7 @@ export function createWorld(scene) {
       const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
       const label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTexture,transparent:true,depthWrite:false}));
       label.position.set(0,1.15,0);label.scale.set(1.55,.38,1);group.add(label);
-      group.position.set(x,1.78,z+(unit-1)*.18);scene.add(group);
+      group.position.set(x,.8,z+(unit-1)*.18);scene.add(group);
       marketItems.push({id:name+'-'+unit,name,price:productPrices[i],mesh:group,position:new THREE.Vector3(x,0,z+(unit-1)*.18),collected:false});
     }
   });
