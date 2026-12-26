@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=6';
-import { createPlayer, updatePlayer } from './player.js?v=4';
-import { createControls } from './controls.js?v=4';
+import { createWorld } from './world.js?v=7';
+import { createPlayer, updatePlayer } from './player.js?v=5';
+import { createControls } from './controls.js?v=5';
 import { updateCamera } from './camera.js?v=3';
 
 const scene=new THREE.Scene();
@@ -36,8 +36,8 @@ let nearPortal=false;
 function updateInteraction(){
   const p=playerState.player.position;
   const target=insideHouse
-    ? Math.hypot(p.x-500,p.z-510)<3.2
-    : Math.hypot(p.x-8,p.z+3.4)<3.2;
+    ? Math.hypot(p.x-500,p.z-510)<5.0
+    : Math.hypot(p.x-8,p.z+3.4)<5.0;
   nearPortal=target;
   interactionButton.hidden=!target;
   interactionButton.textContent=insideHouse?'DIŞARI ÇIK':'EVE GİR';
