@@ -1,6 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { createWorld } from './world.js?v=6';
-import { createPlayer, updatePlayer } from './player.js?v=3';
+import { createPlayer, updatePlayer } from './player.js?v=4';
 import { createControls } from './controls.js?v=4';
 import { updateCamera } from './camera.js?v=3';
 
