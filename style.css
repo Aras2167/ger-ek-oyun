@@ -12,7 +12,7 @@ canvas:active{cursor:grabbing}
 #interact[hidden]{display:none}
 
 /* Shopping list moved to the upper-right, below the help panel. */
-#questPanel{position:fixed;right:12px;top:105px;left:auto;width:min(220px,calc(100vw - 24px));max-width:220px;padding:12px 15px;border:1px solid #ffffff88;border-radius:12px;background:#173b2beF;color:#fff;text-shadow:0 1px 3px #0008;z-index:4;font-size:13px;line-height:1.45;box-shadow:0 4px 14px #1235;pointer-events:none}
+#questPanel{position:fixed;right:12px;top:105px;left:auto;width:min(260px,calc(100vw - 24px));max-width:260px;padding:13px 16px;border:1px solid #ffffff88;border-radius:12px;background:#173b2beF;color:#fff;text-shadow:0 1px 3px #0008;z-index:4;font-size:13px;line-height:1.5;box-shadow:0 4px 14px #1235;pointer-events:none}
 #questPanel ul{margin:7px 0;padding-left:20px}
 #questPanel small{display:block;margin-top:7px;opacity:.9}
 #questPanel[hidden]{display:none}
