@@ -149,7 +149,9 @@ export function createWorld(scene) {
   const shopLamp=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),material(0xffe6b3));shopLamp.position.set(shopX,6.65,shopZ);scene.add(shopLamp);
   scene.userData.marketItems=marketItems;
   const marketEntry=localToWorld(0,5.3);
-  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+13.5,entryX:marketEntry.x,entryZ:marketEntry.z,cashierX:shopX,cashierZ:shopZ-10.5};
+  // Çıkış noktası market kapısının önünde ve giriş tetik alanından uzakta tutulur.
+  const marketExit=localToWorld(0,10.5);
+  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+13.5,entryX:marketEntry.x,entryZ:marketEntry.z,exitX:marketExit.x,exitZ:marketExit.z,cashierX:shopX,cashierZ:shopZ-10.5};
   colliders.push(
     {type:'rect',minX:shopX-21.3,maxX:shopX-20.7,minZ:shopZ-16,maxZ:shopZ+16},
     {type:'rect',minX:shopX+20.7,maxX:shopX+21.3,minZ:shopZ-16,maxZ:shopZ+16},
