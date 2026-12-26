@@ -21,3 +21,6 @@ canvas:active{cursor:grabbing}
 #dialogue{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);width:min(88vw,420px);padding:13px 16px;border:2px solid #fff;border-radius:13px;background:#173b2bf2;color:#fff;text-align:center;font-size:14px;line-height:1.4;z-index:6;box-shadow:0 4px 16px #1238;pointer-events:none}
 #dialogue[hidden]{display:none}
 #interact{bottom:185px;min-width:170px}
+
+/* Quest text is informational only; never intercept movement touches. */
+#questPanel{pointer-events:none}
