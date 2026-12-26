@@ -26,7 +26,7 @@ sunlight.shadow.camera.left=-75;sunlight.shadow.camera.right=75;
 sunlight.shadow.camera.top=75;sunlight.shadow.camera.bottom=-75;
 sunlight.shadow.bias=-.00025;scene.add(sunlight);
 
-createWorld(scene);
+const worldColliders=createWorld(scene);
 const playerState=createPlayer(scene);
 const controls=createControls(renderer,playerState);
 const clock=new THREE.Clock();
@@ -34,7 +34,7 @@ const clock=new THREE.Clock();
 function animate(){
   requestAnimationFrame(animate);
   const delta=Math.min(clock.getDelta(),.04);
-  updatePlayer(playerState,controls.getMovement(),controls.getCamera().yaw,delta);
+  updatePlayer(playerState,controls.getMovement(),controls.getCamera().yaw,delta,worldColliders);
   updateCamera(camera,playerState.player,controls,delta);
   renderer.render(scene,camera);
 }
