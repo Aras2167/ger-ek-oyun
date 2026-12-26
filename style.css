@@ -12,3 +12,8 @@ canvas:active{cursor:grabbing}
 @media(orientation:portrait){#help{font-size:10px}}
 #interact{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:14px 24px;border:2px solid #fff;border-radius:14px;background:#8b4e2d;color:#fff;font-weight:bold;font-size:15px;z-index:5;box-shadow:0 4px 14px #1238}
 #interact[hidden]{display:none}
+
+#questPanel{position:fixed;left:12px;top:105px;max-width:230px;padding:12px 15px;border:1px solid #ffffff88;border-radius:12px;background:#173b2beF;color:#fff;text-shadow:0 1px 3px #0008;z-index:4;font-size:13px;line-height:1.45;box-shadow:0 4px 14px #1235}
+#questPanel ul{margin:7px 0;padding-left:20px}
+#questPanel small{display:block;margin-top:7px;opacity:.9}
+#questPanel[hidden]{display:none}
