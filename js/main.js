@@ -124,7 +124,7 @@ function interact(){
       shoppingList=createShoppingList();
       collectedItems.clear();for(const key of Object.keys(purchasedCounts))delete purchasedCounts[key];
       for(const item of marketItems){item.collected=false;item.mesh.visible=true;}
-      budget=500+Math.floor(Math.random()*201);totalSpent=0;questState='shopping';
+      budget=shoppingList.reduce((sum,item)=>sum+prices[item.name]*item.quantity,0)+250;totalSpent=0;questState='shopping';
       showDialogue('Anne: Liste burada. Sana ₺'+budget+' verdim. Ürünleri tek tek al; bütçeden artan para sende kalabilir.');
     }else if(questState==='return'){
       showDialogue('Anne: Teşekkür ederim! ₺'+(budget-totalSpent)+' para artmış. Onu kendine saklayabilirsin.');
