@@ -368,6 +368,20 @@ export function createWorld(scene) {
   furniturePart(new THREE.CylinderGeometry(.48,.48,.18,12),material(0x303943),interiorX+3,.58,interiorZ-8.55);
   furniturePart(new THREE.CylinderGeometry(.08,.08,.62,8),interiorTrim,interiorX+3,.27,interiorZ-8.55);
   furniturePart(new THREE.BoxGeometry(.9,.95,.18),material(0x303943),interiorX+3,1.08,interiorZ-8.95);
+  // Oturma odasına bitkiler, duvar tabloları ve sıcak bir lambader.
+  const plantPot=material(0x9b5940),plantLeaf=material(0x3f8c54);
+  for(const [px,pz] of [[interiorX-15,interiorZ-10],[interiorX-15,interiorZ+10],[interiorX+15,interiorZ+9]]){
+    furniturePart(new THREE.CylinderGeometry(.38,.48,.72,10),plantPot,px,.36,pz);
+    for(let k=0;k<5;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.22,1.45,7),plantLeaf);leaf.position.set(px+Math.cos(k*1.256)*.28,1.2,pz+Math.sin(k*1.256)*.28);leaf.rotation.z=Math.cos(k*1.256)*.28;leaf.castShadow=true;scene.add(leaf);}
+  }
+  for(const [x,z,color] of [[interiorX-5,interiorZ-13.55,0x5b9ca8],[interiorX+9,interiorZ-13.55,0xd58b55],[interiorX-16.7,interiorZ+1,0x7b9b69]]){
+    furniturePart(new THREE.BoxGeometry(2.1,1.5,.12),interiorTrim,x,3.5,z);
+    furniturePart(new THREE.BoxGeometry(1.82,1.22,.035),material(color),x,3.5,z+.08);
+  }
+  furniturePart(new THREE.CylinderGeometry(.12,.18,.55,10),material(0xc8a46a),interiorX-13,2.1,interiorZ-8);
+  furniturePart(new THREE.ConeGeometry(.55,.55,12),material(0xffe2a1),interiorX-13,2.55,interiorZ-8);
+  const lampLight=new THREE.PointLight(0xffd59a,18,9,2);lampLight.position.set(interiorX-13,2.7,interiorZ-8);scene.add(lampLight);
+
   // Mutfak tezgâhı, dolaplar, evye, ocak ve buzdolabı.
   furniturePart(new THREE.BoxGeometry(7,.95,1.35),material(0x8c6345),interiorX+10,.55,interiorZ-5);
   furniturePart(new THREE.BoxGeometry(7.15,.16,1.5),material(0xe8e3d8),interiorX+10,1.08,interiorZ-5);
@@ -376,6 +390,8 @@ export function createWorld(scene) {
   for(const x of [interiorX+9.6,interiorX+10.6])furniturePart(new THREE.TorusGeometry(.25,.045,8,18),material(0x30363b),x,1.2,interiorZ-5);
   furniturePart(new THREE.BoxGeometry(1.8,4.4,1.7),material(0xe9e9df),interiorX+15.4,2.2,interiorZ-7);
   furniturePart(new THREE.BoxGeometry(1.82,.12,1.72),material(0x8db8c7),interiorX+15.4,3.1,interiorZ-7);
+  furniturePart(new THREE.BoxGeometry(.08,1.9,.08),interiorTrim,interiorX+15.4,2.2,interiorZ-6.1);
+  furniturePart(new THREE.BoxGeometry(.08,1.9,.08),interiorTrim,interiorX+15.4,2.2,interiorZ-7.9);
   const bed=new THREE.Mesh(new THREE.BoxGeometry(6,.8,8),material(0xeee2c9));
   bed.position.set(interiorX+10,.45,interiorZ+5); bed.castShadow=true; scene.add(bed);
   const bedHead=new THREE.Mesh(new THREE.BoxGeometry(6,2,.35),interiorTrim);
