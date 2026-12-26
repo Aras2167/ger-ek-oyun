@@ -152,7 +152,7 @@ function finishCheckout(bagCount){
   }
   wallet-=total;totalSpent+=total;
   for(const [name,qty] of Object.entries(basket))purchasedCounts[name]=(purchasedCounts[name]||0)+qty;
-  questState=questState==='shopping'?'return':'none';
+  questState=questState==='none'?'none':'return';
   showDialogue('Kasiyer: Ödemen tamamlandı. Ürünler ₺'+subtotal+' · Poşet ('+bagCount+' adet) ₺'+(bagCount*prices.Poşet)+' · Toplam ₺'+total+'. İyi günler!',[
     {label:'Teşekkürler',say:'Teşekkür ederim, iyi günler.',answer:'Kasiyer: Güle güle!'}
   ]);
@@ -209,7 +209,7 @@ function interact(){
   }else if(mode==='cashier'){
     if(questState==='none'&&Object.values(basket).every(qty=>qty<=0)){
       showDialogue('Kasiyer: Merhaba! Sepetinde ürün yok. Önce raflardan ürün seçebilirsin.', [{label:'Tamam',say:'Biraz alışveriş yapayım.',answer:'Kasiyer: Elbette, iyi alışverişler.'}]);
-    }else if(questState==='return'){
+    }else if(questState==='return'&&Object.values(basket).every(qty=>qty<=0)){
       showDialogue('Kasiyer: İyi günler! Yine bekleriz.');
     }else{
       const itemCount=Object.values(basket).reduce((sum,qty)=>sum+qty,0);
