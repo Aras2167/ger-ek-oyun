@@ -12,16 +12,35 @@ export function createPlayer(scene) {
   head.position.y=2.05; head.castShadow=true; player.add(head);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.39,10,7,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x493329}));
   hair.position.y=2.18; hair.castShadow=true; player.add(hair);
-  const legs=[];
+  const legs=[],feet=[];
   for(const x of [-.22,.22]){
     const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.65,.25),pants);
     leg.position.set(x,.42,0); leg.castShadow=true; player.add(leg); legs.push(leg);
     const foot=new THREE.Mesh(new THREE.BoxGeometry(.24,.16,.38),shoe);
-    foot.position.set(x,.12,.08); foot.castShadow=true; player.add(foot);
+    foot.position.set(x,.12,.08); foot.castShadow=true; player.add(foot); feet.push(foot);
   }
   player.position.y=.5;
   scene.add(player);
-  return { player, legs, velocityY:0, onGround:true };
+  return { player, body, head, hair, legs, feet, velocityY:0, onGround:true, seated:false, activity:null };
+}
+
+export function setPlayerSeated(state,seated){
+  const {body,head,hair,legs,feet}=state;
+  if(seated){
+    body.position.y=.96;body.rotation.x=0;
+    head.position.y=1.73;hair.position.y=1.86;
+    legs[0].position.set(-.22,.55,.28);legs[1].position.set(.22,.55,.28);
+    legs.forEach(leg=>leg.rotation.x=-Math.PI/2);
+    feet[0].position.set(-.22,.48,.62);feet[1].position.set(.22,.48,.62);
+    feet.forEach(foot=>foot.rotation.x=-Math.PI/2);
+  }else{
+    body.position.set(0,1.15,0);body.rotation.set(0,0,0);
+    head.position.set(0,2.05,0);hair.position.set(0,2.18,0);
+    legs[0].position.set(-.22,.42,0);legs[1].position.set(.22,.42,0);
+    legs.forEach(leg=>leg.rotation.set(0,0,0));
+    feet[0].position.set(-.22,.12,.08);feet[1].position.set(.22,.12,.08);
+    feet.forEach(foot=>foot.rotation.set(0,0,0));
+  }
 }
 
 export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groundY=0) {
@@ -36,7 +55,7 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groun
   const speed=input.running?10:6;
   if(length>.05){
     const totalX=moveX*speed*delta, totalZ=moveZ*speed*delta;
-    const radius=.62;
+    const radius=.4;
     function blocked(x,z){
       for(const obstacle of obstacles){
         if(obstacle.type==='circle'){
