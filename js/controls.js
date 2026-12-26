@@ -1,12 +1,12 @@
 export function createControls(renderer, playerState) {
   const keys={};
   let joyX=0,joyY=0,running=false,draggingCamera=false,lastX=0,lastY=0;
-  let cameraYaw=0,cameraPitch=.42;
+  let cameraYaw=0,cameraPitch=.42,interactRequested=false;
   addEventListener('keydown',e=>{
     keys[e.key.toLowerCase()]=true;
     if(e.code==='Space'){e.preventDefault();jump();}
   });
-  addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+  addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);\n  addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat)interactRequested=true;});\n  document.getElementById('interact').addEventListener('pointerdown',()=>{interactRequested=true;});
   function jump(){
     if(playerState.onGround){playerState.velocityY=8;playerState.onGround=false;}
   }
@@ -74,7 +74,7 @@ export function createControls(renderer, playerState) {
   addEventListener('blur',()=>stopDrag());
 
   return {
-    getCamera(){return {yaw:cameraYaw,pitch:cameraPitch};},
+    getCamera(){return {yaw:cameraYaw,pitch:cameraPitch};},\n    consumeInteract(){const requested=interactRequested;interactRequested=false;return requested;},
     getMovement(){
       return {
         x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX,
