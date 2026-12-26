@@ -100,11 +100,11 @@ export function createWorld(scene) {
   shopWall(shopX-10,3.5,shopZ+10,6,7,.5);shopWall(shopX+10,3.5,shopZ+10,6,7,.5);shopWall(shopX,6.6,shopZ+10,14,.8,.5);
   const shopCeiling=new THREE.Mesh(new THREE.BoxGeometry(26,.4,20),material(0x6a5a49));shopCeiling.position.set(shopX,7.1,shopZ);scene.add(shopCeiling);
   // İçeriden de görünen giriş kapısı, açık kanat ve parlak kapı kasası.
-  const innerDoor=new THREE.Mesh(new THREE.BoxGeometry(1.9,2.7,.13),darkWood);innerDoor.position.set(shopX-.9,1.35,shopZ+9.72);innerDoor.rotation.y=-.75;innerDoor.castShadow=true;scene.add(innerDoor);
+  const innerDoor=new THREE.Mesh(new THREE.BoxGeometry(1.9,2.65,.14),darkWood);innerDoor.position.set(shopX-.9,1.35,shopZ+9.72);innerDoor.rotation.y=-.75;innerDoor.castShadow=true;scene.add(innerDoor);
   const innerFrameMat=material(0x68432d);
   for(const dx of [-1.2,1.2]){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,3,.2),innerFrameMat);post.position.set(shopX+dx,1.5,shopZ+9.72);scene.add(post);}
   const topFrame=new THREE.Mesh(new THREE.BoxGeometry(2.55,.18,.2),innerFrameMat);topFrame.position.set(shopX,2.95,shopZ+9.72);scene.add(topFrame);
-  const shelfPositions=[shopZ-4,shopZ+1];
+  const shelfPositions=[shopZ-4,shopZ+1.5];
   for(const z of shelfPositions){
     const rack=new THREE.Group();
     const back=new THREE.Mesh(new THREE.BoxGeometry(11,2.5,.22),shelfMat);back.position.y=1.25;rack.add(back);
@@ -129,6 +129,10 @@ export function createWorld(scene) {
     scene.add(group);
     marketItems.push({name,mesh:group,position:new THREE.Vector3(x,0,z),collected:false});
   });
+  // Rafların arka panelleri çarpışmalı; ürünlere ön taraftan yaklaşılır.
+  for(const z of shelfPositions){
+    colliders.push({type:'rect',minX:shopX-5.5,maxX:shopX+5.5,minZ:z-.12,maxZ:z+.12});
+  }
   // Kasa ve kasiyer.
   const till=new THREE.Mesh(new THREE.BoxGeometry(4,1.15,1.5),darkWood);till.position.set(shopX+7,.58,shopZ-6);till.castShadow=true;scene.add(till);
   const tillTop=new THREE.Mesh(new THREE.BoxGeometry(4.1,.12,1.6),material(0x4c3428));tillTop.position.set(shopX+7,1.2,shopZ-6);scene.add(tillTop);
@@ -150,14 +154,25 @@ export function createWorld(scene) {
 
   // Ana adadaki ev: kapısı kapalı, yalnızca etkileşimle girilebilir.
   const cabin=new THREE.Group();
-  const base=new THREE.Mesh(new THREE.BoxGeometry(6,3.6,5),wall);
-  base.position.y=1.8; base.castShadow=true; base.receiveShadow=true; cabin.add(base);
+  // Dış duvarları ayrı parçalar halinde kur: kapı boşluğu gerçekten açık kalsın.
+  const cabinFloor=new THREE.Mesh(new THREE.BoxGeometry(6,.2,5),wall);
+  cabinFloor.position.y=-.1;cabinFloor.receiveShadow=true;cabin.add(cabinFloor);
+  const cabinWall=(x,y,z,w,h,d)=>{
+    const part=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wall);
+    part.position.set(x,y,z);part.castShadow=true;part.receiveShadow=true;cabin.add(part);
+  };
+  cabinWall(0,1.8,-2.5,6,3.6,.18);
+  cabinWall(-2.91,1.8,0,.18,3.6,5);
+  cabinWall(2.91,1.8,0,.18,3.6,5);
+  cabinWall(-1.8375,1.8,2.5,2.325,3.6,.18);
+  cabinWall(1.8375,1.8,2.5,2.325,3.6,.18);
+  cabinWall(0,3.05,2.5,1.35,1.1,.18);
   const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(4.8,2.8,4),roof);
   roofMesh.rotation.y=Math.PI/4; roofMesh.position.y=4.7; roofMesh.castShadow=true; cabin.add(roofMesh);
-  const door=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.18),darkWood);
-  door.position.set(0,1.25,2.58); cabin.add(door);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.12),darkWood);
+  door.position.set(0,1.25,2.38); cabin.add(door);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),white);
-  knob.position.set(.48,1.2,2.7); cabin.add(knob);
+  knob.position.set(.48,1.2,2.48); cabin.add(knob);
   for(const x of [-1.8,1.8]){
     const frame=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.15,.16),darkWood);
     frame.position.set(x,2.15,2.58); cabin.add(frame);
@@ -176,8 +191,8 @@ export function createWorld(scene) {
     {type:'rect',minX:4.65,maxX:5.15,minZ:-10.75,maxZ:-5.25},
     {type:'rect',minX:10.85,maxX:11.35,minZ:-10.75,maxZ:-5.25},
     {type:'rect',minX:5.0,maxX:11.0,minZ:-10.75,maxZ:-10.25},
-    {type:'rect',minX:5.0,maxX:7.0,minZ:-5.75,maxZ:-5.25},
-    {type:'rect',minX:9.0,maxX:11.0,minZ:-5.75,maxZ:-5.25}
+    {type:'rect',minX:5.0,maxX:7.325,minZ:-5.75,maxZ:-5.25},
+    {type:'rect',minX:8.675,maxX:11.0,minZ:-5.75,maxZ:-5.25}
   );
 
   // Ana adadan çok uzakta bulunan, daha geniş ayrı ev içi alanı.
@@ -193,12 +208,12 @@ export function createWorld(scene) {
   addInteriorWall(interiorX,3.5,interiorZ-14,36,7,.6);
   addInteriorWall(interiorX-18,3.5,interiorZ, .6,7,28);
   addInteriorWall(interiorX+18,3.5,interiorZ, .6,7,28);
-  addInteriorWall(interiorX-10,3.5,interiorZ+14,16,7,.6);
-  addInteriorWall(interiorX+10,3.5,interiorZ+14,16,7,.6);
-  addInteriorWall(interiorX,6.5,interiorZ+14,4,1,.6);
-  const insideExitDoor=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.8,.16),interiorTrim);
-  insideExitDoor.position.set(interiorX,1.4,interiorZ+13.7);scene.add(insideExitDoor);
-  const insideDoorKnob=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),white);insideDoorKnob.position.set(interiorX+1,1.35,interiorZ+13.55);scene.add(insideDoorKnob);
+  addInteriorWall(interiorX-9.3375,3.5,interiorZ+14,17.325,7,.6);
+  addInteriorWall(interiorX+9.3375,3.5,interiorZ+14,17.325,7,.6);
+  addInteriorWall(interiorX,3.05,interiorZ+14,1.35,1.1,.6);
+  const insideExitDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.12),interiorTrim);
+  insideExitDoor.position.set(interiorX,1.25,interiorZ+13.68);scene.add(insideExitDoor);
+  const insideDoorKnob=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),white);insideDoorKnob.position.set(interiorX+.48,1.2,interiorZ+13.55);scene.add(insideDoorKnob);
   // Büyük odanın tavanı, dekorları ve sıcak aydınlatması.
   const ceiling=new THREE.Mesh(new THREE.BoxGeometry(36,.5,28),material(0x554638));
   ceiling.position.set(interiorX,7.25,interiorZ); scene.add(ceiling);
@@ -241,8 +256,8 @@ export function createWorld(scene) {
     {type:'rect',minX:interiorX-18.3,maxX:interiorX-17.7,minZ:interiorZ-14,maxZ:interiorZ+14},
     {type:'rect',minX:interiorX+17.7,maxX:interiorX+18.3,minZ:interiorZ-14,maxZ:interiorZ+14},
     {type:'rect',minX:interiorX-18,maxX:interiorX+18,minZ:interiorZ-14.3,maxZ:interiorZ-13.7},
-    {type:'rect',minX:interiorX-18,maxX:interiorX-2,minZ:interiorZ+13.7,maxZ:interiorZ+14.3},
-    {type:'rect',minX:interiorX+2,maxX:interiorX+18,minZ:interiorZ+13.7,maxZ:interiorZ+14.3}
+    {type:'rect',minX:interiorX-18,maxX:interiorX-.675,minZ:interiorZ+13.7,maxZ:interiorZ+14.3},
+    {type:'rect',minX:interiorX+.675,maxX:interiorX+18,minZ:interiorZ+13.7,maxZ:interiorZ+14.3}
   );
 
   const cloudMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
