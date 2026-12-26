@@ -28,3 +28,12 @@ canvas:active{cursor:grabbing}
 .dialogueChoices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:11px}
 .dialogueChoices button{border:1px solid #fff;border-radius:9px;padding:9px 12px;background:#f0d39b;color:#382719;font-weight:700;font-size:13px;touch-action:manipulation}
 .playerLine{margin-bottom:7px;color:#ffe39b;font-weight:700}
+
+#activityPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100vw - 24px));padding:14px;border:2px solid #d7f2ff;border-radius:18px;background:linear-gradient(145deg,#142b42f5,#172e46f5);color:#fff;z-index:20;box-shadow:0 18px 60px #06111dcc;touch-action:pan-y}
+#activityPanel[hidden]{display:none}.activityTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.activityTop strong{display:block;font-size:16px;letter-spacing:.08em}.activityTop small{display:block;margin-top:4px;color:#b9d9e8;font-size:12px}
+#activityClose{border:1px solid #b9d9e8;border-radius:9px;padding:8px 12px;background:#38536a;color:#fff;font-weight:800}
+#miniGameCanvas{display:block;width:100%;height:auto;max-height:55vh;aspect-ratio:16/9;border:1px solid #7db7d1;border-radius:12px;background:#07172c;touch-action:none}
+#activityInfo{display:flex;justify-content:space-between;padding:9px 3px 2px;font-weight:800;color:#d8f6ff}
+#tvControls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#tvControls button{flex:1;min-width:90px;border:1px solid #a7d7e9;border-radius:9px;padding:10px;background:#294b62;color:#fff;font-weight:800}
+#activityResult{margin-top:10px;padding:12px;border-radius:10px;background:#254b42;color:#e4fff2;text-align:center;font-weight:800}
+@media(max-width:520px){#activityPanel{padding:10px;border-radius:14px}#activityPanel .activityTop strong{font-size:13px}#activityClose{padding:7px 9px;font-size:11px}#activityInfo{font-size:13px}}
