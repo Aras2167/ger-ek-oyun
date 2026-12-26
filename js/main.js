@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=9';
+import { createWorld } from './world.js?v=10';
 import { createPlayer, updatePlayer } from './player.js?v=7';
 import { createControls } from './controls.js?v=7';
 import { updateCamera } from './camera.js?v=5';
@@ -33,6 +33,14 @@ const interactionButton=document.getElementById('interact');
 const hud=document.getElementById('hud');
 const questPanel=document.getElementById('questPanel');
 const questText=document.getElementById('questText');
+const dialogue=document.getElementById('dialogue');
+let dialogueTimer=null;
+function showDialogue(message){
+  dialogue.textContent=message;
+  dialogue.hidden=false;
+  clearTimeout(dialogueTimer);
+  dialogueTimer=setTimeout(()=>{dialogue.hidden=true;},3200);
+}
 let insideHouse=false;
 let interactionMode='';
 let questState='none'; // none -> shopping -> return
@@ -86,17 +94,17 @@ function interact(){
     if(questState==='none'){
       shoppingList=createShoppingList();
       questState='shopping';
-      alert('Anne: Markete gidip şu ürünleri alır mısın? Liste hazır!');
+      showDialogue('Anne: Markete gidip şu ürünleri alır mısın? Liste hazır!');
     }else if(questState==='return'){
-      alert('Anne: Hepsini almışsın, teşekkür ederim!');
+      showDialogue('Anne: Hepsini almışsın, teşekkür ederim!');
       questState='none';
       shoppingList=[];
     }else{
-      alert('Anne: Alışveriş listesi hazır. Markete gidip listedekileri alabilirsin.');
+      showDialogue('Anne: Alışveriş listesi hazır. Markete gidip listedekileri alabilirsin.');
     }
   }else if(interactionMode==='market'&&questState==='shopping'){
     questState='return';
-    alert('Market: Listedeki tüm ürünleri aldın. Şimdi eve dön!');
+    showDialogue('Market: Listedeki tüm ürünleri aldın. Şimdi eve dön!');
   }
   playerState.velocityY=0;
   playerState.onGround=true;
