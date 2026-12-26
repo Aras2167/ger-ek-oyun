@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=22';
+import { createWorld } from './world.js?v=23';
 import { createPlayer, updatePlayer } from './player.js?v=9';
 import { createControls } from './controls.js?v=8';
 import { updateCamera } from './camera.js?v=6';
@@ -112,9 +112,11 @@ function updateInteraction(){
   const p=playerState.player.position;
   setInteraction('','');
   if(insideHouse){
-    if(Math.hypot(p.x-506,p.z-500)<4.2)setInteraction('mom','ANNEYLE KONUŞ');
-    else if(Math.hypot(p.x-493,p.z-501)<4.2)setInteraction('dad','BABAYLA KONUŞ');
-    else if(Math.hypot(p.x-511,p.z-499)<4.2)setInteraction('sibling','KARDEŞİNLE KONUŞ');
+    const actors=scene.userData.familyActors||[];
+    const nearby=(id)=>{const actor=actors.find(entry=>entry.id===id);return actor&&Math.hypot(p.x-actor.mesh.position.x,p.z-actor.mesh.position.z)<3.2;};
+    if(nearby('mom'))setInteraction('mom','ANNEYLE KONUŞ');
+    else if(nearby('dad'))setInteraction('dad','BABAYLA KONUŞ');
+    else if(nearby('sibling'))setInteraction('sibling','KARDEŞİNLE KONUŞ');
     else if(Math.hypot(p.x-500,p.z-510)<4.5)setInteraction('homeExit','KAPIDAN ÇIK');
   }else if(insideMarket){
     if(Math.hypot(p.x-marketInterior.doorX,p.z-marketInterior.doorZ)<3.2)setInteraction('marketExit','MARKETTEN ÇIK');
@@ -227,10 +229,37 @@ function interact(){
 }
 interactionButton.addEventListener('pointerdown',e=>{e.preventDefault();interact();});
 const clock=new THREE.Clock();
+const familyClocks=new Map();
+function updateFamily(delta){
+  for(const actor of scene.userData.familyActors||[]){
+    if(actor.waypointIndex===undefined)actor.waypointIndex=0;
+    const [tx,tz]=actor.waypoints[actor.waypointIndex];
+    const dx=tx-actor.mesh.position.x,dz=tz-actor.mesh.position.z;
+    const distance=Math.hypot(dx,dz);
+    if(distance>.08){
+      const step=Math.min(distance,actor.speed*delta);
+      actor.mesh.position.x+=dx/distance*step;
+      actor.mesh.position.z+=dz/distance*step;
+      actor.mesh.rotation.y=Math.atan2(dx,dz);
+      const phase=(familyClocks.get(actor.id)||0)+delta*9;
+      familyClocks.set(actor.id,phase);
+      const legs=actor.mesh.userData.walkLegs||[];
+      if(legs[0])legs[0].rotation.x=Math.sin(phase)*.42;
+      if(legs[1])legs[1].rotation.x=-Math.sin(phase)*.42;
+      actor.mesh.position.y=Math.abs(Math.sin(phase*2))*.035;
+    }else{
+      actor.waypointIndex=(actor.waypointIndex+1)%actor.waypoints.length;
+      (actor.mesh.userData.walkLegs||[]).forEach(leg=>leg.rotation.x*=.65);
+      actor.mesh.position.y=0;
+    }
+  }
+}
+
 function animate(){
   requestAnimationFrame(animate);
   const delta=Math.min(clock.getDelta(),.04);
   updatePlayer(playerState,controls.getMovement(),controls.getCamera().yaw,delta,worldColliders);
+  if(insideHouse)updateFamily(delta);
   updateInteraction();
   if(controls.consumeInteract())interact();
   updateCamera(camera,playerState.player,controls,delta);
