@@ -35,9 +35,12 @@ export function createControls(renderer, playerState) {
   const canvas=renderer.domElement;
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('pointerdown',e=>{
-    if(e.button!==2)return;
-    e.preventDefault();draggingCamera=true;lastX=e.clientX;lastY=e.clientY;
-    canvas.setPointerCapture(e.pointerId);
+    // Telefonda oyun alanına dokunup sürükleyerek kamerayı döndür.
+    // Bilgisayarda eski sağ tık davranışı korunur.
+    if(e.pointerType==='touch'||e.button===2){
+      e.preventDefault();draggingCamera=true;lastX=e.clientX;lastY=e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    }
   });
   canvas.addEventListener('pointermove',e=>{
     if(!draggingCamera)return;
@@ -46,7 +49,7 @@ export function createControls(renderer, playerState) {
     cameraPitch=Math.max(.12,Math.min(1.12,cameraPitch+dy*.004));
   });
   function stopDrag(){draggingCamera=false;}
-  canvas.addEventListener('pointerup',e=>{if(e.button===2)stopDrag();});
+  canvas.addEventListener('pointerup',stopDrag);
   canvas.addEventListener('pointercancel',stopDrag);addEventListener('blur',stopDrag);
 
   return {
