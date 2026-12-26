@@ -1,0 +1,47 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { createWorld } from './world.js';
+import { createPlayer, updatePlayer } from './player.js';
+import { createControls } from './controls.js';
+import { updateCamera } from './camera.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91d7f5);
+scene.fog=new THREE.Fog(0x91d7f5,65,155);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdff6ff,0x65794d,2));
+const sunlight=new THREE.DirectionalLight(0xfff1d2,2.7);
+sunlight.position.set(-35,55,28);sunlight.castShadow=true;
+sunlight.shadow.mapSize.set(2048,2048);
+sunlight.shadow.camera.left=-75;sunlight.shadow.camera.right=75;
+sunlight.shadow.camera.top=75;sunlight.shadow.camera.bottom=-75;
+sunlight.shadow.bias=-.00025;scene.add(sunlight);
+
+createWorld(scene);
+const playerState=createPlayer(scene);
+const controls=createControls(renderer,playerState);
+const clock=new THREE.Clock();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const delta=Math.min(clock.getDelta(),.04);
+  updatePlayer(playerState,controls.getMovement(),controls.getCamera().yaw,delta);
+  updateCamera(camera,playerState.player,controls,delta);
+  renderer.render(scene,camera);
+}
+animate();
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
