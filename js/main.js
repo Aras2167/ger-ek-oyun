@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=27';
+import { createWorld } from './world.js?v=28';
 import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=12';
 import { createControls } from './controls.js?v=8';
 import { updateCamera } from './camera.js?v=6';
@@ -10,7 +10,7 @@ scene.fog=new THREE.Fog(0x91d7f5,65,155);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -21,7 +21,7 @@ document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdff6ff,0x65794d,2));
 const sunlight=new THREE.DirectionalLight(0xfff1d2,2.7);
 sunlight.position.set(-35,55,28);sunlight.castShadow=true;
-sunlight.shadow.mapSize.set(2048,2048);
+sunlight.shadow.mapSize.set(3072,3072);
 sunlight.shadow.camera.left=-75;sunlight.shadow.camera.right=75;
 sunlight.shadow.camera.top=75;sunlight.shadow.camera.bottom=-75;sunlight.shadow.bias=-.00025;scene.add(sunlight);
 
@@ -120,8 +120,14 @@ function updateInteraction(){
     if(playerState.seated){setInteraction('stand','KALK');return;}
     const sofaDistance=Math.hypot(p.x-492,p.z-494);
     const computerDistance=Math.hypot(p.x-503,p.z-491);
+    const kitchenDistance=Math.hypot(p.x-510,p.z-495);
+    const bedDistance=Math.hypot(p.x-510,p.z-505);
+    const bookshelfDistance=Math.hypot(p.x-487,p.z-505);
     if(sofaDistance<3.2)setInteraction('sitSofa','KOLTUĞA OTUR · TV İZLE');
     else if(computerDistance<2.7)setInteraction('sitComputer','BİLGİSAYAR OYNA');
+    else if(kitchenDistance<3.0)setInteraction('kitchen','MUTFAKTA ATIŞTIR');
+    else if(bedDistance<3.0)setInteraction('bed','YATAKTA DİNLEN');
+    else if(bookshelfDistance<2.8)setInteraction('read','KİTAP OKU');
     const actors=scene.userData.familyActors||[];
     const nearby=(id)=>{const actor=actors.find(entry=>entry.id===id);return actor&&Math.hypot(p.x-actor.mesh.position.x,p.z-actor.mesh.position.z)<3.2;};
     if(!interactionMode){
@@ -174,17 +180,25 @@ function interact(){
     playerState.player.rotation.y=Math.PI;
     playerState.seated=true;playerState.activity='tv';
     setPlayerSeated(playerState,true);
+    openTv();
   }else if(mode==='sitComputer'){
     playerState.player.position.set(503,0,491.45);
     playerState.player.rotation.y=Math.PI;
     playerState.seated=true;playerState.activity='computer';
     setPlayerSeated(playerState,true);
+    startMiniGame();
   }else if(mode==='stand'){
     playerState.seated=false;
     setPlayerSeated(playerState,false);
     if(playerState.activity==='tv')playerState.player.position.set(492,0,496.6);
     else playerState.player.position.set(503,0,492.35);
     playerState.activity=null;
+  }else if(mode==='kitchen'){
+    showDialogue('Mutfak: Buzdolabında meyve, süt ve atıştırmalıklar var. Kendine küçük bir meyve tabağı hazırladın. Afiyet olsun!');
+  }else if(mode==='bed'){
+    showDialogue('Biraz dinlendin. Ev sessiz ve huzurlu. Hazır olduğunda tekrar keşfe çıkabilirsin.');
+  }else if(mode==='read'){
+    showDialogue('Kitap: Ada’nın Gizemi — Kıyıdaki eski deniz fenerinin ışığı her gece yanıp sönüyordu. Bir gün bu sırrı çözmeye karar verdin...');
   }else if(mode==='homeEnter'){
     playerState.player.position.set(500,0,510);
     insideHouse=true;
@@ -254,6 +268,41 @@ function interact(){
   setInteraction('','');
   refreshQuestPanel();
 }
+
+const activityPanel=document.getElementById('activityPanel'),activityTitle=document.getElementById('activityTitle'),activityHint=document.getElementById('activityHint');
+const activityClose=document.getElementById('activityClose'),miniCanvas=document.getElementById('miniGameCanvas'),miniCtx=miniCanvas.getContext('2d');
+const activityScore=document.getElementById('activityScore'),activityTime=document.getElementById('activityTime'),activityResult=document.getElementById('activityResult'),tvControls=document.getElementById('tvControls');
+let miniFrame=0,miniLast=0,miniElapsed=0,miniScore=0,miniObjects=[],miniPlayerX=320,miniRunning=false,tvChannel=0;
+function showActivity(title,hint,game=false){activityTitle.textContent=title;activityHint.textContent=hint;activityPanel.hidden=false;miniCanvas.hidden=!game;document.getElementById('activityInfo').hidden=!game;tvControls.hidden=game;activityResult.hidden=true;}
+function closeActivity(){miniRunning=false;cancelAnimationFrame(miniFrame);activityPanel.hidden=true;}
+activityClose.addEventListener('click',closeActivity);
+function drawMiniGame(){
+ const g=miniCtx,w=640,h=360,sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#07172f');sky.addColorStop(1,'#254b71');g.fillStyle=sky;g.fillRect(0,0,w,h);
+ for(let i=0;i<55;i++){g.fillStyle=i%4?'#c8eaff':'#fff3b0';g.globalAlpha=.35+(i%5)*.12;g.fillRect((i*97)%w,(i*53)%h,2,2);}g.globalAlpha=1;
+ g.fillStyle='#173b58';g.fillRect(0,h-42,w,42);g.fillStyle='#5a9c9a';g.fillRect(miniPlayerX-38,h-62,76,18);g.fillStyle='#b7e6d9';g.fillRect(miniPlayerX-30,h-48,60,8);
+ for(const item of miniObjects){g.save();g.translate(item.x,item.y);g.rotate(item.spin);g.fillStyle='#ffe17b';g.beginPath();for(let i=0;i<10;i++){const r=i%2?7:16,a=-Math.PI/2+i*Math.PI/5;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.fill();g.restore();}
+ g.fillStyle='#fff';g.font='bold 18px Arial';g.fillText('YILDIZ YAKALA',20,30);g.font='14px Arial';g.fillStyle='#cdeaff';g.fillText('Sepeti hareket ettir, yıldızları yakala!',20,52);
+}
+function miniGameLoop(now){
+ if(!miniRunning)return;const dt=Math.min((now-miniLast)/1000,.04);miniLast=now;miniElapsed+=dt;
+ if(Math.random()<dt*1.7)miniObjects.push({x:22+Math.random()*596,y:-20,spin:0});
+ for(const item of miniObjects){item.y+=145*dt;item.spin+=dt*2;}
+ miniObjects=miniObjects.filter(item=>{if(item.y>280&&item.y<330&&Math.abs(item.x-miniPlayerX)<48){miniScore++;return false;}return item.y<390;});
+ activityScore.textContent='Puan: '+miniScore+' / 15';activityTime.textContent='Süre: '+Math.max(0,Math.ceil(30-miniElapsed));drawMiniGame();
+ if(miniScore>=15||miniElapsed>=30){miniRunning=false;activityResult.hidden=false;activityResult.textContent=miniScore>=15?'HARİKA! 15 yıldız topladın. Oyunu kazandın!':'Oyun bitti! '+miniScore+' yıldız topladın. Tekrar deneyebilirsin.';activityClose.textContent='OYUNU KAPAT';return;}
+ miniFrame=requestAnimationFrame(miniGameLoop);
+}
+function startMiniGame(){showActivity('YILDIZ YAKALA','30 saniyede 15 yıldız topla. Fareyle veya parmağınla sepeti hareket ettir.',true);miniScore=0;miniElapsed=0;miniObjects=[];miniPlayerX=320;miniLast=performance.now();miniRunning=true;activityClose.textContent='ÇIKIŞ';drawMiniGame();miniFrame=requestAnimationFrame(miniGameLoop);}
+miniCanvas.addEventListener('pointermove',event=>{if(!miniRunning)return;const rect=miniCanvas.getBoundingClientRect();miniPlayerX=Math.max(40,Math.min(600,(event.clientX-rect.left)/rect.width*640));});
+miniCanvas.addEventListener('pointerdown',event=>{if(!miniRunning)return;miniCanvas.setPointerCapture(event.pointerId);const rect=miniCanvas.getBoundingClientRect();miniPlayerX=Math.max(40,Math.min(600,(event.clientX-rect.left)/rect.width*640));});
+window.addEventListener('keydown',event=>{if(!miniRunning)return;if(event.key==='ArrowLeft'||event.key.toLowerCase()==='a'){miniPlayerX=Math.max(40,miniPlayerX-28);event.preventDefault();}if(event.key==='ArrowRight'||event.key.toLowerCase()==='d'){miniPlayerX=Math.min(600,miniPlayerX+28);event.preventDefault();}});
+function openTv(){
+ const channels=[['HABER','Ada belediyesi sahil yolunu yeniliyor. Hafta sonu meydanda küçük bir festival düzenlenecek.'],['DOĞA','Kıyıdaki deniz kaplumbağalarını ve adanın renkli kuşlarını izliyorsun.'],['ÇİZGİ FİLM','Minik bir robot, kayıp yıldızını bulmak için uzayda komik bir yolculuğa çıkıyor!']];
+ showActivity('EV TELEVİZYONU','Kanal seçerek farklı yayınları izle.');
+ function renderChannel(index){tvChannel=index;activityHint.textContent=channels[index][0];activityResult.hidden=false;activityResult.textContent=channels[index][1];}
+ tvControls.querySelectorAll('button').forEach(button=>button.onclick=()=>renderChannel(Number(button.dataset.channel)));renderChannel(tvChannel);activityClose.textContent='TV’Yİ KAPAT';
+}
+
 interactionButton.addEventListener('pointerdown',e=>{e.preventDefault();interact();});
 const clock=new THREE.Clock();
 const familyClocks=new Map();
