@@ -138,13 +138,13 @@ export function createWorld(scene) {
     const item={id:name,name,price:productPrices[i],stock:99,mesh:group,position:new THREE.Vector3(x,0,z),collected:false,refreshLabel:drawLabel};
     drawLabel(item.stock);marketItems.push(item);
   });
-  const till=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.2,2),darkWood);till.position.set(shopX+15,.6,shopZ-12.5);till.castShadow=true;scene.add(till);
-  const tillTop=new THREE.Mesh(new THREE.BoxGeometry(4.9,.15,2.1),material(0x4c3428));tillTop.position.set(shopX+15,1.28,shopZ-12.5);scene.add(tillTop);
-  const tillScreen=new THREE.Mesh(new THREE.BoxGeometry(.8,.6,.12),material(0x263b43));tillScreen.position.set(shopX+14,1.65,shopZ-12.7);scene.add(tillScreen);
+  const till=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.2,2),darkWood);till.position.set(shopX,.6,shopZ-12.5);till.castShadow=true;scene.add(till);
+  const tillTop=new THREE.Mesh(new THREE.BoxGeometry(4.9,.15,2.1),material(0x4c3428));tillTop.position.set(shopX,1.28,shopZ-12.5);scene.add(tillTop);
+  const tillScreen=new THREE.Mesh(new THREE.BoxGeometry(.8,.6,.12),material(0x263b43));tillScreen.position.set(shopX-1,1.65,shopZ-12.7);scene.add(tillScreen);
   const cashier=new THREE.Group();
   const cashierBody=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),material(0x3b7c9d));cashierBody.position.y=1.1;cashier.add(cashierBody);
   const cashierHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),material(0xe9b995));cashierHead.position.y=2;cashier.add(cashierHead);
-  cashier.position.set(shopX+15,0,shopZ-10.5);cashier.rotation.y=Math.PI;scene.add(cashier);
+  cashier.position.set(shopX,0,shopZ-10.5);cashier.rotation.y=Math.PI;scene.add(cashier);
   const shopLight=new THREE.PointLight(0xffe2b0,190,55,2);shopLight.position.set(shopX,6,shopZ);scene.add(shopLight);
   const shopLamp=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),material(0xffe6b3));shopLamp.position.set(shopX,6.65,shopZ);scene.add(shopLamp);
   scene.userData.marketItems=marketItems;
