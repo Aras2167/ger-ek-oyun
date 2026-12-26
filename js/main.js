@@ -1,6 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=25';
-import { createPlayer, updatePlayer } from './player.js?v=9';
+import { createWorld } from './world.js?v=26';
+import { createPlayer, updatePlayer } from './player.js?v=10';
 import { createControls } from './controls.js?v=8';
 import { updateCamera } from './camera.js?v=6';
 
@@ -71,7 +71,7 @@ const groceryPool=['Ekmek','Süt','Yumurta','Elma','Peynir','Domates','Makarna',
 const prices={Ekmek:18,Süt:32,Yumurta:45,Elma:12,Peynir:58,Domates:16,Makarna:28,Pirinç:35,Muz:14,Su:10,Yoğurt:30,Patates:15,Salatalık:13,Portakal:17,Poşet:2};
 const units={Ekmek:'adet',Süt:'şişe',Yumurta:'adet',Elma:'kg',Peynir:'kg',Domates:'kg',Makarna:'paket',Pirinç:'kg',Muz:'kg',Su:'şişe',Yoğurt:'adet',Patates:'kg',Salatalık:'kg',Portakal:'kg',Poşet:'adet'};
 const basket={};const purchasedCounts={};
-let budget=0,totalSpent=0,wallet=0;
+let budget=0,totalSpent=0,wallet=500;
 function createShoppingList(){
   const items=[...groceryPool];
   for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
@@ -89,8 +89,13 @@ function basketLabel(){const rows=Object.entries(basket).filter(([,qty])=>qty>0)
 function refreshMoneyDisplay(){moneyDisplay.textContent='₺ '+wallet.toLocaleString('tr-TR');}
 function refreshQuestPanel(){
   refreshMoneyDisplay();
-  const active=questState!=='none';questPanel.hidden=!active;
+  const hasBasket=Object.values(basket).some(qty=>qty>0);
+  const active=questState!=='none'||hasBasket;questPanel.hidden=!active;
   if(!active){questText.textContent='';return;}
+  if(questState==='none'){
+    questText.innerHTML='<strong>ALIŞVERİŞ SEPETİ</strong><small>'+basketLabel()+'</small><small>Sepet tutarı: ₺'+basketTotal()+' · Cüzdan: ₺'+wallet+'</small><small>Ödeme için kasaya git.</small>';
+    return;
+  }
   const complete=shoppingList.reduce((sum,item)=>sum+Math.min(item.quantity,countPurchased(item.name)+basketCount(item.name)),0);
   const required=shoppingList.reduce((sum,item)=>sum+item.quantity,0);
   const heading=questState==='return'?'ALIŞVERİŞ BİTTİ':'ALIŞVERİŞ LİSTESİ';
@@ -120,10 +125,10 @@ function updateInteraction(){
     else if(Math.hypot(p.x-500,p.z-510)<4.5)setInteraction('homeExit','KAPIDAN ÇIK');
   }else if(insideMarket){
     if(Math.hypot(p.x-marketInterior.doorX,p.z-marketInterior.doorZ)<3.2)setInteraction('marketExit','MARKETTEN ÇIK');
-    if(questState==='shopping'){
+    {
       let nearest=null,nearestDistance=2.25;
       for(const item of marketItems){
-        if(item.collected)continue;
+        if(item.stock<=0)continue;
         const distance=Math.hypot(p.x-item.position.x,p.z-item.position.z);
         if(distance<nearestDistance){nearest=item;nearestDistance=distance;}
       }
@@ -147,7 +152,7 @@ function finishCheckout(bagCount){
   }
   wallet-=total;totalSpent+=total;
   for(const [name,qty] of Object.entries(basket))purchasedCounts[name]=(purchasedCounts[name]||0)+qty;
-  questState='return';
+  questState=questState==='shopping'?'return':'none';
   showDialogue('Kasiyer: Ödemen tamamlandı. Ürünler ₺'+subtotal+' · Poşet ('+bagCount+' adet) ₺'+(bagCount*prices.Poşet)+' · Toplam ₺'+total+'. İyi günler!',[
     {label:'Teşekkürler',say:'Teşekkür ederim, iyi günler.',answer:'Kasiyer: Güle güle!'}
   ]);
@@ -161,14 +166,14 @@ function interact(){
     playerState.player.position.set(500,0,510);
     insideHouse=true;
   }else if(mode==='homeExit'){
-    playerState.player.position.set(8,0,-3.1);
+    playerState.player.position.set(8,.5,-3.1);
     insideHouse=false;
   }else if(mode==='marketEnter'){
     // Kapı paneli çarpışmayı korur; etkileşim oyuncuyu marketin içine geçirir.
     playerState.player.position.set(marketInterior.doorX,0,marketInterior.doorZ-2.8);
     insideMarket=true;
   }else if(mode==='marketExit'){
-    playerState.player.position.set(marketInterior.exitX,0,marketInterior.exitZ);
+    playerState.player.position.set(marketInterior.exitX,.5,marketInterior.exitZ);
     insideMarket=false;
   }else if(mode==='dad'){
     showDialogue('Baba: Markete mi gidiyorsun? İhtiyacımız olanları alırken bütçeyi de kontrol et.',[
@@ -202,15 +207,14 @@ function interact(){
       if(required&&basketCount(name)<=required.quantity)collectedItems.add(name);
     }
   }else if(mode==='cashier'){
-    if(questState==='none'){
-      showDialogue('Kasiyer: Merhaba! Ne almak istersin?', [{label:'Sadece bakıyorum',say:'Şimdilik sadece bakıyorum.',answer:'Kasiyer: Elbette, iyi alışverişler.'}]);
+    if(questState==='none'&&Object.values(basket).every(qty=>qty<=0)){
+      showDialogue('Kasiyer: Merhaba! Sepetinde ürün yok. Önce raflardan ürün seçebilirsin.', [{label:'Tamam',say:'Biraz alışveriş yapayım.',answer:'Kasiyer: Elbette, iyi alışverişler.'}]);
     }else if(questState==='return'){
       showDialogue('Kasiyer: İyi günler! Yine bekleriz.');
     }else{
       const itemCount=Object.values(basket).reduce((sum,qty)=>sum+qty,0);
       if(itemCount===0){
-        questState='return';
-        showDialogue('Kasiyer: Sepetinde ürün yok. Ödeme alınmadı; yine de çıkabilirsin.',[{label:'Teşekkürler',say:'Teşekkür ederim.',answer:'Kasiyer: İyi günler!'}]);
+        showDialogue('Kasiyer: Sepetinde ürün yok. Ödeme alınmadı; raflardan ürün seçebilirsin.',[{label:'Teşekkürler',say:'Teşekkür ederim.',answer:'Kasiyer: İyi günler!'}]);
       }else{
         const subtotal=basketTotal();
         showDialogue('Kasiyer: Ürünlerin toplamı ₺'+subtotal+'. Kaç poşet istersin? Her poşet ₺2.',[
@@ -258,7 +262,7 @@ function updateFamily(delta){
 function animate(){
   requestAnimationFrame(animate);
   const delta=Math.min(clock.getDelta(),.04);
-  updatePlayer(playerState,controls.getMovement(),controls.getCamera().yaw,delta,worldColliders);
+  updatePlayer(playerState,controls.getMovement(),controls.getCamera().yaw,delta,worldColliders,insideHouse||insideMarket?0:.5);
   if(insideHouse)updateFamily(delta);
   updateInteraction();
   if(controls.consumeInteract())interact();
