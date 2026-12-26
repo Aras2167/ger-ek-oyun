@@ -23,6 +23,8 @@ export function createWorld(scene) {
     const hill=new THREE.Mesh(new THREE.IcosahedronGeometry(7+(i%4)*1.5,1),i%2?grassLight:grass);
     hill.scale.set(1.35,.55,1.05); hill.position.set(Math.cos(a)*r,1,Math.sin(a)*r);
     hill.castShadow=true; hill.receiveShadow=true; scene.add(hill);
+    // Tepeler de fiziksel engeldir; oyuncu tepenin içinden geçemez.
+    colliders.push({type:'circle',x:hill.position.x,z:hill.position.z,radius:(7+(i%4)*1.5)*1.35});
   }
   const roadPoints=[new THREE.Vector3(0,.035,12),new THREE.Vector3(2,.035,7),new THREE.Vector3(5,.035,2),new THREE.Vector3(7,.035,-3),new THREE.Vector3(8,.035,-8)];
   const road=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(roadPoints),48,1.65,8,false),pathMat);
@@ -51,6 +53,8 @@ export function createWorld(scene) {
     const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.75,0),stone);
     rock.position.set(Math.cos(a)*r,.05,Math.sin(a)*r); rock.rotation.set(Math.random(),Math.random(),Math.random());
     rock.scale.y=.65; rock.castShadow=true; scene.add(rock);
+    // Her kayanın gerçek konumuna göre çarpışma alanı oluştur.
+    colliders.push({type:'circle',x:rock.position.x,z:rock.position.z,radius:rock.geometry.parameters.radius*1.05});
   }
 
   const cabin=new THREE.Group();
@@ -75,7 +79,8 @@ export function createWorld(scene) {
   const chimney=new THREE.Mesh(new THREE.BoxGeometry(.7,2,.7),material(0x87584a));
   chimney.position.set(1.7,5.1,-1); chimney.castShadow=true; cabin.add(chimney);
   cabin.position.set(8,0,-8); scene.add(cabin);
-  colliders.push({type:'rect',minX:5.0,maxX:11.0,minZ:-10.5,maxZ:-5.5});
+  // Kulübenin duvarları ve çatısının kapladığı alan engel kabul edilir.
+  colliders.push({type:'rect',minX:4.3,maxX:11.7,minZ:-11.7,maxZ:-4.3});
 
   const cloudMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
   for(let i=0;i<9;i++){
