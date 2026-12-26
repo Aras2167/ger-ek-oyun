@@ -43,15 +43,39 @@ export function createWorld(scene) {
   }
   for(let i=0;i<78;i++){
     const a=Math.random()*Math.PI*2,r=15+Math.random()*33,x=Math.cos(a)*r,z=Math.sin(a)*r;
-    if(Math.hypot(x-8,z+8)<9) continue;
+    if(Math.hypot(x-8,z+8)<9 || Math.hypot(x+18,z-10)<7) continue;
     addTree(x,z,.72+Math.random()*.65,i%3===0?1:0);
   }
   for(let i=0;i<28;i++){
     const a=Math.random()*Math.PI*2,r=9+Math.random()*42;
+    const rx=Math.cos(a)*r,rz=Math.sin(a)*r;
+    if(Math.hypot(rx+18,rz-10)<6) continue;
     const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.75,0),stone);
-    rock.position.set(Math.cos(a)*r,.05,Math.sin(a)*r); rock.rotation.set(Math.random(),Math.random(),Math.random());
+    rock.position.set(rx,.05,rz); rock.rotation.set(Math.random(),Math.random(),Math.random());
     rock.scale.y=.65; rock.castShadow=true; scene.add(rock);
   }
+
+
+  // Küçük mahalle marketi: görev alışverişinin yapıldığı yer.
+  const market=new THREE.Group();
+  const marketWall=material(0xf0dfbd), marketRed=material(0xc94f42), marketGreen=material(0x4f8a54);
+  const shopBase=new THREE.Mesh(new THREE.BoxGeometry(7,3.4,5),marketWall);
+  shopBase.position.y=1.7; shopBase.castShadow=true; market.add(shopBase);
+  const shopRoof=new THREE.Mesh(new THREE.BoxGeometry(7.8,.35,5.8),marketRed);
+  shopRoof.position.y=3.55; shopRoof.castShadow=true; market.add(shopRoof);
+  const awning=new THREE.Mesh(new THREE.BoxGeometry(7.5,.25,1.5),marketGreen);
+  awning.position.set(0,2.8,3); market.add(awning);
+  const counter=new THREE.Mesh(new THREE.BoxGeometry(5,.9,1),darkWood);
+  counter.position.set(0,.55,2.15); market.add(counter);
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(4.4,.85,.18),darkWood);
+  sign.position.set(0,3.05,2.65); market.add(sign);
+  const signText=new THREE.Mesh(new THREE.BoxGeometry(3.6,.18,.08),white);
+  signText.position.set(0,3.08,2.77); market.add(signText);
+  for(let i=0;i<5;i++){
+    const crate=new THREE.Mesh(new THREE.BoxGeometry(.65,.55,.65),i%2?marketGreen:marketRed);
+    crate.position.set(-1.8+i*.9,1.25,1.7); market.add(crate);
+  }
+  market.position.set(-18,0,10); scene.add(market);
 
   // Ana adadaki ev: kapısı kapalı, yalnızca etkileşimle girilebilir.
   const cabin=new THREE.Group();
@@ -113,6 +137,24 @@ export function createWorld(scene) {
   bedHead.position.set(interiorX+10,1.2,interiorZ+9); scene.add(bedHead);
   const shelf=new THREE.Mesh(new THREE.BoxGeometry(5,4,.8),interiorTrim);
   shelf.position.set(interiorX-13,2,interiorZ+5); scene.add(shelf);
+
+  // Anne karakteri: evin içinde oyuncuyu market görevine yönlendirir.
+  const mom=new THREE.Group();
+  const momSkin=material(0xe9b995), momHair=material(0x49352d), momClothes=material(0x8b6bb0), momApron=material(0xf0dfc4);
+  const momBody=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,4,8),momClothes);
+  momBody.position.y=1.15; momBody.castShadow=true; mom.add(momBody);
+  const momHead=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),momSkin);
+  momHead.position.y=2.05; momHead.castShadow=true; mom.add(momHead);
+  const momHairCap=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8,0,Math.PI*2,0,Math.PI*.72),momHair);
+  momHairCap.position.y=2.18; mom.add(momHairCap);
+  const apronMesh=new THREE.Mesh(new THREE.BoxGeometry(.62,.85,.12),momApron);
+  apronMesh.position.set(0,1.12,.43); mom.add(apronMesh);
+  for(const x of [-.2,.2]){
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.55,.22),darkWood);
+    leg.position.set(x,.32,0); mom.add(leg);
+  }
+  mom.position.set(506,0,500); mom.rotation.y=-Math.PI/2; scene.add(mom);
+
   const warmLight=new THREE.PointLight(0xffd69a,95,55,2);
   warmLight.position.set(interiorX,5.8,interiorZ); scene.add(warmLight);
   const interiorLamp=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),material(0xffe4a8));
