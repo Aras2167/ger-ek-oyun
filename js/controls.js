@@ -6,7 +6,8 @@ export function createControls(renderer, playerState) {
     keys[e.key.toLowerCase()]=true;
     if(e.code==='Space'){e.preventDefault();jump();}
   });
-  addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);\n  addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat)interactRequested=true;});\n  document.getElementById('interact').addEventListener('pointerdown',()=>{interactRequested=true;});
+  addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+  addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat)interactRequested=true;});
   function jump(){
     if(playerState.onGround){playerState.velocityY=8;playerState.onGround=false;}
   }
@@ -41,7 +42,7 @@ export function createControls(renderer, playerState) {
   // prevent the game surface from receiving camera drag movements.
   let cameraPointerId=null;
   function isControlElement(target){
-    return !!(target && target.closest && target.closest('#joy,#run,#jump'));
+    return !!(target && target.closest && target.closest('#joy,#run,#jump,#interact'));
   }
   function beginCameraDrag(e){
     const touch=e.pointerType==='touch';
@@ -74,7 +75,8 @@ export function createControls(renderer, playerState) {
   addEventListener('blur',()=>stopDrag());
 
   return {
-    getCamera(){return {yaw:cameraYaw,pitch:cameraPitch};},\n    consumeInteract(){const requested=interactRequested;interactRequested=false;return requested;},
+    getCamera(){return {yaw:cameraYaw,pitch:cameraPitch};},
+    consumeInteract(){const requested=interactRequested;interactRequested=false;return requested;},
     getMovement(){
       return {
         x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX,
