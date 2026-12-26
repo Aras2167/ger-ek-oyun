@@ -208,12 +208,11 @@ export function createWorld(scene) {
         addPart(new THREE.SphereGeometry(.07,8,6),green,0,.82,0,.8,.35,.8);
         break;
     }
-    // Her ürün üç raf seviyesinde 3-4 adet görünür; bu görseller stoktan ayrı tutulur.
+    // Her rafın üç katında da aynı üründen tam üç adet bulunur.
+    // Görünen ürünler gerçek stok sayısından bağımsızdır.
     const shelfLevels=[.82,1.87,2.92];
-    shelfLevels.forEach((level,tier)=>{
-      const count=(i+tier)%2===0?4:3;
-      const offsets=count===4?[-.78,-.26,.26,.78]:[-.65,0,.65];
-      offsets.forEach(offset=>{
+    shelfLevels.forEach(level=>{
+      [-.65,0,.65].forEach(offset=>{
         const copy=model.clone(true);
         copy.scale.setScalar(.48);
         copy.position.set(offset,level,0);
