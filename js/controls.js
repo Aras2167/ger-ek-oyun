@@ -33,24 +33,41 @@ export function createControls(renderer, playerState) {
   joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
 
   const canvas=renderer.domElement;
+  canvas.style.touchAction='none';
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
-  canvas.addEventListener('pointerdown',e=>{
-    // Telefonda oyun alanına dokunup sürükleyerek kamerayı döndür.
-    // Bilgisayarda eski sağ tık davranışı korunur.
-    if(e.pointerType==='touch'||e.button===2){
-      e.preventDefault();draggingCamera=true;lastX=e.clientX;lastY=e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+
+  // Touch camera control: one finger on the open game area.
+  // Ignore the joystick and on-screen action buttons.
+  function isGameArea(target){
+    return target===canvas;
+  }
+  function beginCameraDrag(e){
+    const touch=e.pointerType==='touch';
+    const mouse=e.pointerType==='mouse'&&e.button===2;
+    if(!touch&&!mouse)return;
+    if(touch&&!isGameArea(e.target))return;
+    e.preventDefault();
+    draggingCamera=true;
+    lastX=e.clientX;
+    lastY=e.clientY;
+    if(canvas.setPointerCapture && e.target===canvas){
+      try{canvas.setPointerCapture(e.pointerId);}catch(_){}
     }
-  });
-  canvas.addEventListener('pointermove',e=>{
+  }
+  function moveCameraDrag(e){
     if(!draggingCamera)return;
-    const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
-    cameraYaw-=dx*.006;
-    cameraPitch=Math.max(.12,Math.min(1.12,cameraPitch+dy*.004));
-  });
+    e.preventDefault();
+    const dx=e.clientX-lastX,dy=e.clientY-lastY;
+    lastX=e.clientX;lastY=e.clientY;
+    cameraYaw-=dx*.009;
+    cameraPitch=Math.max(.12,Math.min(1.12,cameraPitch+dy*.006));
+  }
   function stopDrag(){draggingCamera=false;}
+  canvas.addEventListener('pointerdown',beginCameraDrag,{passive:false});
+  canvas.addEventListener('pointermove',moveCameraDrag,{passive:false});
   canvas.addEventListener('pointerup',stopDrag);
-  canvas.addEventListener('pointercancel',stopDrag);addEventListener('blur',stopDrag);
+  canvas.addEventListener('pointercancel',stopDrag);
+  addEventListener('blur',stopDrag);
 
   return {
     getCamera(){return {yaw:cameraYaw,pitch:cameraPitch};},
