@@ -66,8 +66,9 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[]) {
   }else{
     legs[0].rotation.x*=.8; legs[1].rotation.x*=.8;
   }
+  // Ana adanın sınırı yalnızca ana ada bölgesinde uygulanır; uzak ev alanı serbesttir.
   const distance=Math.hypot(player.position.x,player.position.z);
-  if(distance>49){player.position.x*=49/distance;player.position.z*=49/distance;}
+  if(distance<100 && distance>49){player.position.x*=49/distance;player.position.z*=49/distance;}
   state.velocityY-=20*delta;
   player.position.y+=state.velocityY*delta;
   if(player.position.y<=0){player.position.y=0;state.velocityY=0;state.onGround=true;}
