@@ -23,7 +23,7 @@ export function createPlayer(scene) {
   return { player, legs, velocityY:0, onGround:true };
 }
 
-export function updatePlayer(state, input, cameraYaw, delta) {
+export function updatePlayer(state, input, cameraYaw, delta, obstacles=[]) {
   const {player,legs}=state;
   const length=Math.hypot(input.x,input.forward);
   let moveX=0,moveZ=0;
@@ -34,8 +34,25 @@ export function updatePlayer(state, input, cameraYaw, delta) {
   }
   const speed=input.running?10:6;
   if(length>.05){
-    player.position.x+=moveX*speed*delta;
-    player.position.z+=moveZ*speed*delta;
+    const stepX=moveX*speed*delta,stepZ=moveZ*speed*delta;
+    const radius=.48;
+    function blocked(x,z){
+      for(const obstacle of obstacles){
+        if(obstacle.type==='circle'){
+          const dx=x-obstacle.x,dz=z-obstacle.z;
+          const min=radius+obstacle.radius;
+          if(dx*dx+dz*dz<min*min)return true;
+        }else if(obstacle.type==='rect'){
+          const nearX=Math.max(obstacle.minX,Math.min(x,obstacle.maxX));
+          const nearZ=Math.max(obstacle.minZ,Math.min(z,obstacle.maxZ));
+          const dx=x-nearX,dz=z-nearZ;
+          if(dx*dx+dz*dz<radius*radius)return true;
+        }
+      }
+      return false;
+    }
+    if(!blocked(player.position.x+stepX,player.position.z))player.position.x+=stepX;
+    if(!blocked(player.position.x,player.position.z+stepZ))player.position.z+=stepZ;
     player.rotation.y=Math.atan2(moveX,moveZ);
     const swing=Math.sin(performance.now()*.012*(input.running?1.6:1))*Math.min(1,length)*.45;
     legs[0].rotation.x=swing; legs[1].rotation.x=-swing;
