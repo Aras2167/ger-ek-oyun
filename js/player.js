@@ -34,8 +34,8 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[]) {
   }
   const speed=input.running?10:6;
   if(length>.05){
-    const stepX=moveX*speed*delta,stepZ=moveZ*speed*delta;
-    const radius=.48;
+    const totalX=moveX*speed*delta, totalZ=moveZ*speed*delta;
+    const radius=.62;
     function blocked(x,z){
       for(const obstacle of obstacles){
         if(obstacle.type==='circle'){
@@ -51,8 +51,15 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[]) {
       }
       return false;
     }
-    if(!blocked(player.position.x+stepX,player.position.z))player.position.x+=stepX;
-    if(!blocked(player.position.x,player.position.z+stepZ))player.position.z+=stepZ;
+    // Küçük adımlarla ilerle: hızlı hareket ederken engellerin içinden atlamayı önler.
+    const steps=Math.max(1,Math.ceil(Math.max(Math.abs(totalX),Math.abs(totalZ))/.12));
+    const stepX=totalX/steps, stepZ=totalZ/steps;
+    for(let i=0;i<steps;i++){
+      const nextX=player.position.x+stepX;
+      if(!blocked(nextX,player.position.z)) player.position.x=nextX;
+      const nextZ=player.position.z+stepZ;
+      if(!blocked(player.position.x,nextZ)) player.position.z=nextZ;
+    }
     player.rotation.y=Math.atan2(moveX,moveZ);
     const swing=Math.sin(performance.now()*.012*(input.running?1.6:1))*Math.min(1,length)*.45;
     legs[0].rotation.x=swing; legs[1].rotation.x=-swing;
