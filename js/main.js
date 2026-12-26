@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=23';
+import { createWorld } from './world.js?v=24';
 import { createPlayer, updatePlayer } from './player.js?v=9';
 import { createControls } from './controls.js?v=8';
 import { updateCamera } from './camera.js?v=6';
@@ -184,7 +184,7 @@ function interact(){
     if(questState==='none'){
       shoppingList=createShoppingList();
       collectedItems.clear();for(const key of Object.keys(purchasedCounts))delete purchasedCounts[key];for(const key of Object.keys(basket))delete basket[key];
-      for(const item of marketItems){item.stock=99;item.refreshLabel(item.stock);item.mesh.visible=true;}
+      for(const item of marketItems){item.stock=300;item.refreshLabel(item.stock);item.mesh.visible=true;}
       budget=500;wallet+=budget;totalSpent=0;questState='shopping';
       showDialogue('Anne: Alışveriş listeni hazırladım. Ürünleri sepete koy, sonra kasada öde.',[{label:'Tamam, anladım',say:'Tamam anne, alışverişe başlıyorum.',answer:'Anne: Dikkatli ol, poşet de almayı unutma.'},{label:'Poşet alabilir miyim?',say:'Poşet de alacağım.',answer:'Anne: Tabii, marketteki poşet rafından alabilirsin.'}]);
     }else if(questState==='return'){
