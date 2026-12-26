@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=15';
+import { createWorld } from './world.js?v=16';
 import { createPlayer, updatePlayer } from './player.js?v=8';
 import { createControls } from './controls.js?v=7';
 import { updateCamera } from './camera.js?v=5';
@@ -34,6 +34,7 @@ const controls=createControls(renderer,playerState);
 const interactionButton=document.getElementById('interact');
 const questPanel=document.getElementById('questPanel');
 const questText=document.getElementById('questText');
+const moneyDisplay=document.getElementById('moneyDisplay');
 const dialogue=document.getElementById('dialogue');
 let dialogueTimer=null;
 function showDialogue(message){
@@ -52,14 +53,16 @@ const collectedItems=new Set();
 const groceryPool=['Ekmek','Süt','Yumurta','Elma','Peynir','Domates','Makarna','Pirinç','Muz','Su','Yoğurt','Patates','Salatalık','Portakal'];
 const prices={Ekmek:18,Süt:32,Yumurta:45,Elma:12,Peynir:58,Domates:16,Makarna:28,Pirinç:35,Muz:14,Su:10,Yoğurt:30,Patates:15,Salatalık:13,Portakal:17};
 const purchasedCounts={};
-let budget=0,totalSpent=0;
+let budget=0,totalSpent=0,wallet=0;
 function createShoppingList(){
   const items=[...groceryPool];
   for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
-  return items.slice(0,3+Math.floor(Math.random()*3)).map(name=>({name,quantity:1+Math.floor(Math.random()*2)}));
+  return items.slice(0,3+Math.floor(Math.random()*3)).map(name=>({name,quantity:1+Math.floor(Math.random()*6)}));
 }
 function countPurchased(name){return purchasedCounts[name]||0;}
+function refreshMoneyDisplay(){moneyDisplay.textContent='₺ '+wallet.toLocaleString('tr-TR');}
 function refreshQuestPanel(){
+  refreshMoneyDisplay();
   const active=questState!=='none';questPanel.hidden=!active;
   if(!active){questText.textContent='';return;}
   const complete=shoppingList.reduce((sum,item)=>sum+Math.min(item.quantity,countPurchased(item.name)),0);
@@ -68,7 +71,7 @@ function refreshQuestPanel(){
   const rows=shoppingList.map(item=>'<li>'+(countPurchased(item.name)>=item.quantity?'✓ ':'○ ')+item.name+' x'+item.quantity+' <small>('+countPurchased(item.name)+' alındı)</small></li>').join('');
   questText.innerHTML='<strong>'+heading+'</strong><ul>'+rows+'</ul>'+
     '<small>'+complete+'/'+required+' gerekli ürün alındı.</small>'+
-    '<small>Bütçe: ₺'+(budget-totalSpent)+' / ₺'+budget+' kaldı</small>'+
+    '<small>Başlangıç parası: ₺'+budget+' · Harcanan: ₺'+totalSpent+'</small>'+
     '<small>Ekstra ürün de alabilirsin; kalan para sende kalır.</small>'+
     (questState==='return'?'<small>Eve dönüp annene haber ver.</small>':'');
 }
@@ -93,7 +96,7 @@ function updateInteraction(){
         const distance=Math.hypot(p.x-item.position.x,p.z-item.position.z);
         if(distance<nearestDistance){nearest=item;nearestDistance=distance;}
       }
-      if(nearest)setInteraction('product','AL: '+nearest.name.toLocaleUpperCase('tr-TR')+' · ₺'+nearest.price,nearest);
+      if(nearest&&nearest.stock>0)setInteraction('product','AL: '+nearest.name.toLocaleUpperCase('tr-TR')+' · ₺'+nearest.price,nearest);
     }
     const cashierDistance=Math.hypot(p.x-marketInterior.cashierX,p.z-marketInterior.cashierZ);
     if(cashierDistance<2.5)setInteraction('cashier','KASİYERLE KONUŞ');
@@ -113,7 +116,7 @@ function interact(){
     playerState.player.position.set(8,0,-3.1);
     insideHouse=false;
   }else if(mode==='marketEnter'){
-    playerState.player.position.set(marketInterior.doorX,0,marketInterior.doorZ-2.2);
+    playerState.player.position.set(marketInterior.doorX,0,marketInterior.doorZ-2.8);
     insideMarket=true;
     showDialogue('Market: Hoş geldin! Listedeki ürünleri raflardan tek tek bul.');
   }else if(mode==='marketExit'){
@@ -123,23 +126,23 @@ function interact(){
     if(questState==='none'){
       shoppingList=createShoppingList();
       collectedItems.clear();for(const key of Object.keys(purchasedCounts))delete purchasedCounts[key];
-      for(const item of marketItems){item.collected=false;item.mesh.visible=true;}
-      budget=shoppingList.reduce((sum,item)=>sum+prices[item.name]*item.quantity,0)+250;totalSpent=0;questState='shopping';
-      showDialogue('Anne: Liste burada. Sana ₺'+budget+' verdim. Ürünleri tek tek al; bütçeden artan para sende kalabilir.');
+      for(const item of marketItems){item.stock=99;item.refreshLabel(item.stock);item.mesh.visible=true;}
+      budget=shoppingList.reduce((sum,item)=>sum+prices[item.name]*item.quantity,0)+250;wallet+=budget;totalSpent=0;questState='shopping';
+      showDialogue('Anne: Liste burada. Sana ₺'+budget+' verdim. Listede örneğin 3 yumurta yazsa bile 2 tane alabilirsin; kalanını sonra tamamlarsın. Fazladan ürün de alabilirsin.');
     }else if(questState==='return'){
-      showDialogue('Anne: Teşekkür ederim! ₺'+(budget-totalSpent)+' para artmış. Onu kendine saklayabilirsin.');
+      showDialogue('Anne: Teşekkür ederim! Cüzdanında ₺'+wallet+' kaldı. Artan para sende.');
       questState='none';shoppingList=[];collectedItems.clear();budget=0;totalSpent=0;
     }else{
       showDialogue('Anne: Önce markete git ve listedeki ürünleri raflardan topla.');
     }
   }else if(mode==='product'&&targetItem){
-    if(totalSpent+targetItem.price>budget){showDialogue('Bütçen yetmiyor. Kalan paran: ₺'+(budget-totalSpent)+'.');}
+    if(wallet<targetItem.price){showDialogue('Bütçen yetmiyor. Cüzdanında ₺'+wallet+' var.');}
     else{
-      targetItem.collected=true;targetItem.mesh.visible=false;totalSpent+=targetItem.price;
+      targetItem.stock--;targetItem.refreshLabel(targetItem.stock);if(targetItem.stock<=0)targetItem.mesh.visible=false;totalSpent+=targetItem.price;wallet-=targetItem.price;
       purchasedCounts[targetItem.name]=countPurchased(targetItem.name)+1;
       const required=shoppingList.find(item=>item.name===targetItem.name);
       if(required&&countPurchased(targetItem.name)<=required.quantity)collectedItems.add(targetItem.name);
-      showDialogue(targetItem.name+' sepete eklendi. ₺'+targetItem.price+' harcandı.');
+      showDialogue(targetItem.name+' alındı. ₺'+targetItem.price+' harcandı. Kalan paran: ₺'+wallet+'.');
     }
   }else if(mode==='cashier'){
     if(questState==='none'){
