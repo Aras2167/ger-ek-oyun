@@ -50,6 +50,7 @@ export function createWorld(scene) {
     const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.75,0),stone);
     rock.position.set(rx,.05,rz); rock.rotation.set(Math.random(),Math.random(),Math.random());
     rock.scale.y=.65; rock.castShadow=true; scene.add(rock);
+    colliders.push({type:'circle',x:rx,z:rz,radius:.72});
   }
 
 
@@ -230,15 +231,18 @@ export function createWorld(scene) {
     });
     group.position.set(x,0,z);scene.add(group);
     const item={id:name,name,price:productPrices[i],unit:productUnits[i],stock:300,mesh:group,position:new THREE.Vector3(x,0,z),collected:false,refreshLabel:drawLabel};
+    colliders.push({type:'circle',x,z,radius:.72});
     drawLabel(item.stock);marketItems.push(item);
   });
   const till=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.2,2),darkWood);till.position.set(shopX,.6,shopZ-12.5);till.castShadow=true;scene.add(till);
+  colliders.push({type:'rect',minX:shopX-2.55,maxX:shopX+2.55,minZ:shopZ-13.65,maxZ:shopZ-11.35});
   const tillTop=new THREE.Mesh(new THREE.BoxGeometry(4.9,.15,2.1),material(0x4c3428));tillTop.position.set(shopX,1.28,shopZ-12.5);scene.add(tillTop);
   const tillScreen=new THREE.Mesh(new THREE.BoxGeometry(.8,.6,.12),material(0x263b43));tillScreen.position.set(shopX-1,1.65,shopZ-12.7);scene.add(tillScreen);
   const cashier=new THREE.Group();
   const cashierBody=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),material(0x3b7c9d));cashierBody.position.y=1.1;cashier.add(cashierBody);
   const cashierHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),material(0xe9b995));cashierHead.position.y=2;cashier.add(cashierHead);
   cashier.position.set(shopX,0,shopZ-10.5);cashier.rotation.y=Math.PI;scene.add(cashier);
+  scene.userData.cashier=cashier;
   const shopLight=new THREE.PointLight(0xffe2b0,190,55,2);shopLight.position.set(shopX,6,shopZ);scene.add(shopLight);
   const shopLamp=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),material(0xffe6b3));shopLamp.position.set(shopX,6.65,shopZ);scene.add(shopLamp);
   scene.userData.marketItems=marketItems;
@@ -325,6 +329,13 @@ export function createWorld(scene) {
   ceiling.position.set(interiorX,7.25,interiorZ); scene.add(ceiling);
   const rug=new THREE.Mesh(new THREE.BoxGeometry(13,.08,8),material(0x9e493d));
   rug.position.set(interiorX,0,interiorZ); scene.add(rug);
+  // Mobilyalar için oyuncu çarpışma sınırları.
+  colliders.push(
+    {type:'rect',minX:interiorX-11.6,maxX:interiorX-4.4,minZ:interiorZ-7.4,maxZ:interiorZ-4.6},
+    {type:'rect',minX:interiorX-11.0,maxX:interiorX-5.0,minZ:interiorZ-13.2,maxZ:interiorZ-10.8},
+    {type:'rect',minX:interiorX+.7,maxX:interiorX+5.8,minZ:interiorZ-12.2,maxZ:interiorZ-9.8},
+    {type:'rect',minX:interiorX+6.2,maxX:interiorX+13.8,minZ:interiorZ-6.3,maxZ:interiorZ-3.7}
+  );
   // Oturma alanı: ayaklar, minderler, sırtlık ve kolçakları ayrı modeller.
   const furniturePart=(geometry,mat,x,y,z)=>{
     const mesh=new THREE.Mesh(geometry,mat);mesh.position.set(x,y,z);
