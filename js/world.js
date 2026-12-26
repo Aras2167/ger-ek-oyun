@@ -39,7 +39,7 @@ export function createWorld(scene) {
       crown.position.y=(2+i*.72)*s; crown.castShadow=true; group.add(crown);
     }
     group.position.set(x,0,z); group.rotation.y=(x*13+z*7)%6; scene.add(group);
-    colliders.push({type:'circle',x,z,radius:1.05*s});
+    colliders.push({type:'circle',x,z,radius:1.45*s});
   }
   for(let i=0;i<78;i++){
     const a=Math.random()*Math.PI*2,r=15+Math.random()*33,x=Math.cos(a)*r,z=Math.sin(a)*r;
