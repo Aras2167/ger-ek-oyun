@@ -30,7 +30,6 @@ const playerState=createPlayer(scene);
 const controls=createControls(renderer,playerState);
 
 const interactionButton=document.getElementById('interact');
-const hud=document.getElementById('hud');
 const questPanel=document.getElementById('questPanel');
 const questText=document.getElementById('questText');
 const dialogue=document.getElementById('dialogue');
@@ -76,10 +75,6 @@ function updateInteraction(){
   interactionButton.hidden=!interactionMode;
   const labels={mom:'ANNEYLE KONUŞ',exit:'DIŞARI ÇIK',enter:'EVE GİR',market:'ALIŞVERİŞİ TAMAMLA'};
   interactionButton.textContent=labels[interactionMode]||'ETKİLEŞİM';
-  if(insideHouse) hud.innerHTML='EVİN İÇİ<br><small>Anneyle konuş ve görevini al</small>';
-  else if(questState==='shopping') hud.innerHTML='MARKET GÖREVİ<br><small>Alışveriş listesini tamamla</small>';
-  else if(questState==='return') hud.innerHTML='GÖREV TAMAMLANDI<br><small>Eve dön ve annenle konuş</small>';
-  else hud.innerHTML='OPEN WORLD 3D<br><small>Keşfet • Koş • Zıpla</small>';
   refreshQuestPanel();
 }
 function interact(){
