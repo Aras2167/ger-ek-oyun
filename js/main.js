@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=16';
+import { createWorld } from './world.js?v=17';
 import { createPlayer, updatePlayer } from './player.js?v=8';
 import { createControls } from './controls.js?v=7';
 import { updateCamera } from './camera.js?v=5';
@@ -128,7 +128,7 @@ function interact(){
       collectedItems.clear();for(const key of Object.keys(purchasedCounts))delete purchasedCounts[key];
       for(const item of marketItems){item.stock=99;item.refreshLabel(item.stock);item.mesh.visible=true;}
       budget=shoppingList.reduce((sum,item)=>sum+prices[item.name]*item.quantity,0)+250;wallet+=budget;totalSpent=0;questState='shopping';
-      showDialogue('Anne: Liste burada. Sana ₺'+budget+' verdim. Listede örneğin 3 yumurta yazsa bile 2 tane alabilirsin; kalanını sonra tamamlarsın. Fazladan ürün de alabilirsin.');
+      showDialogue('Anne: Alışveriş listen burada. İstenen miktarların tamamını alıp eve dön.');
     }else if(questState==='return'){
       showDialogue('Anne: Teşekkür ederim! Cüzdanında ₺'+wallet+' kaldı. Artan para sende.');
       questState='none';shoppingList=[];collectedItems.clear();budget=0;totalSpent=0;
@@ -155,7 +155,7 @@ function interact(){
       showDialogue('Kasiyer: Eksik ürünler: '+missing.map(item=>item.name+' x'+(item.quantity-countPurchased(item.name))).join(', ')+'. Raflara tekrar bak.');
     }else{
       questState='return';
-      showDialogue('Kasiyer: Liste tamam! İstersen önce ekstra ürün de alabilirdin. Şimdi eve dön.');
+      showDialogue('Kasiyer: Listedeki tüm ürünler tamamlandı. Şimdi eve dönebilirsin.');
     }
     }
   }
