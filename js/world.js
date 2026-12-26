@@ -53,7 +53,7 @@ export function createWorld(scene) {
   }
 
 
-  // Market dış cephesi: dışarıdan giriş kapalı, tabelası eve dönük.
+  // Market dış cephesi: giriş etkileşimle açılır; kapı boşluğu kapı paneliyle tamamen kapalıdır.
   const market=new THREE.Group();
   const marketWall=material(0xf0dfbd), marketRed=material(0xc94f42), marketGreen=material(0x4f8a54);
   const marketYaw=2.18;
@@ -67,9 +67,10 @@ export function createWorld(scene) {
   wallPart(0,3.15,2.5,2.4,.5,.35,marketWall);
   wallPart(0,3.55,0,7.8,.35,5.8,marketRed);
   wallPart(0,2.75,3.15,7.5,.22,1.1,marketGreen);
-  // Kapı kapalıdır; dışarıdan içeri geçiş fiziksel olarak engellenir.
-  const shopDoor=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.65,.14),darkWood);
-  shopDoor.position.set(0,1.32,2.48);shopDoor.castShadow=true;market.add(shopDoor);
+  // Dış kapı: iç kapıyla aynı ölçüde, duvar açıklığını tamamen kapatır.
+  const marketDoorWidth=2.1,marketDoorHeight=2.65,marketDoorThickness=.14;
+  const shopDoor=new THREE.Mesh(new THREE.BoxGeometry(marketDoorWidth,marketDoorHeight,marketDoorThickness),darkWood);
+  shopDoor.position.set(0,marketDoorHeight/2,2.48);shopDoor.castShadow=true;market.add(shopDoor);
   const doorGlass=new THREE.Mesh(new THREE.BoxGeometry(.95,.9,.04),glass);
   doorGlass.position.set(0,1.75,2.39);market.add(doorGlass);
   // MARKET yazılı, uzaktan okunabilen tabela.
@@ -100,10 +101,14 @@ export function createWorld(scene) {
   shopWall(shopX-11.025,3.5,shopZ+16,19.95,7,.5);shopWall(shopX+11.025,3.5,shopZ+16,19.95,7,.5);
   shopWall(shopX,4.825,shopZ+16,2.1,4.35,.5);
   const shopCeiling=new THREE.Mesh(new THREE.BoxGeometry(42,.4,32),material(0x6a5a49));shopCeiling.position.set(shopX,7.1,shopZ);scene.add(shopCeiling);
-  const innerDoor=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.65,.14),darkWood);innerDoor.position.set(shopX-1,1.35,shopZ+15.72);innerDoor.rotation.y=-.75;innerDoor.castShadow=true;scene.add(innerDoor);
+  // İç kapı dış kapıyla birebir aynı ölçüdedir ve açıklığı tamamen kapatır.
+  const innerDoor=new THREE.Mesh(new THREE.BoxGeometry(marketDoorWidth,marketDoorHeight,marketDoorThickness),darkWood);
+  innerDoor.position.set(shopX,marketDoorHeight/2,shopZ+15.72);innerDoor.castShadow=true;scene.add(innerDoor);
+  const innerDoorGlass=new THREE.Mesh(new THREE.BoxGeometry(.95,.9,.04),glass);
+  innerDoorGlass.position.set(shopX,1.75,shopZ+15.63);scene.add(innerDoorGlass);
   const innerFrameMat=material(0x68432d);
   for(const dx of [-1.15,1.15]){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,3,.2),innerFrameMat);post.position.set(shopX+dx,1.5,shopZ+15.72);scene.add(post);}
-  const topFrame=new THREE.Mesh(new THREE.BoxGeometry(2.7,.18,.2),innerFrameMat);topFrame.position.set(shopX,2.95,shopZ+15.72);scene.add(topFrame);
+  const topFrame=new THREE.Mesh(new THREE.BoxGeometry(2.4,.18,.2),innerFrameMat);topFrame.position.set(shopX,2.95,shopZ+15.72);scene.add(topFrame);
   const productNames=['Ekmek','Süt','Yumurta','Elma','Peynir','Domates','Makarna','Pirinç','Muz','Su','Yoğurt','Patates','Salatalık','Portakal'];
   const productPrices=[18,32,45,12,58,16,28,35,14,10,30,15,13,17];
   const productColors=[0xd69a36,0x8bc8e8,0xf0e6c9,0xd94b3d,0xe7c44d,0xf2a4b4,0xd6b58b,0xc7a56b,0xe8d05c,0x58a9d4,0xe8e1cf,0x9c7446,0x4d9b55,0xef8c36];
