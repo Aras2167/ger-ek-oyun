@@ -1,6 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { createWorld } from './world.js?v=27';
-import { createPlayer, updatePlayer } from './player.js?v=10';
+import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=11';
 import { createControls } from './controls.js?v=8';
 import { updateCamera } from './camera.js?v=6';
 
@@ -117,12 +117,19 @@ function updateInteraction(){
   const p=playerState.player.position;
   setInteraction('','');
   if(insideHouse){
+    if(playerState.seated){setInteraction('stand','KALK');return;}
+    const sofaDistance=Math.hypot(p.x-492,p.z-494);
+    const computerDistance=Math.hypot(p.x-503,p.z-491);
+    if(sofaDistance<3.2)setInteraction('sitSofa','KOLTUĞA OTUR · TV İZLE');
+    else if(computerDistance<2.7)setInteraction('sitComputer','BİLGİSAYAR OYNA');
     const actors=scene.userData.familyActors||[];
     const nearby=(id)=>{const actor=actors.find(entry=>entry.id===id);return actor&&Math.hypot(p.x-actor.mesh.position.x,p.z-actor.mesh.position.z)<3.2;};
-    if(nearby('mom'))setInteraction('mom','ANNEYLE KONUŞ');
-    else if(nearby('dad'))setInteraction('dad','BABAYLA KONUŞ');
-    else if(nearby('sibling'))setInteraction('sibling','KARDEŞİNLE KONUŞ');
-    else if(Math.hypot(p.x-500,p.z-510)<4.5)setInteraction('homeExit','KAPIDAN ÇIK');
+    if(!interactionMode){
+      if(nearby('mom'))setInteraction('mom','ANNEYLE KONUŞ');
+      else if(nearby('dad'))setInteraction('dad','BABAYLA KONUŞ');
+      else if(nearby('sibling'))setInteraction('sibling','KARDEŞİNLE KONUŞ');
+      else if(Math.hypot(p.x-500,p.z-510)<4.5)setInteraction('homeExit','KAPIDAN ÇIK');
+    }
   }else if(insideMarket){
     if(Math.hypot(p.x-marketInterior.doorX,p.z-marketInterior.doorZ)<3.2)setInteraction('marketExit','MARKETTEN ÇIK');
     {
@@ -162,7 +169,23 @@ function finishCheckout(bagCount){
 function interact(){
   if(!interactionMode)return;
   const mode=interactionMode;
-  if(mode==='homeEnter'){
+  if(mode==='sitSofa'){
+    playerState.player.position.set(492,0,494.65);
+    playerState.player.rotation.y=Math.PI;
+    playerState.seated=true;playerState.activity='tv';
+    setPlayerSeated(playerState,true);
+  }else if(mode==='sitComputer'){
+    playerState.player.position.set(503,0,491.45);
+    playerState.player.rotation.y=Math.PI;
+    playerState.seated=true;playerState.activity='computer';
+    setPlayerSeated(playerState,true);
+  }else if(mode==='stand'){
+    playerState.seated=false;
+    setPlayerSeated(playerState,false);
+    if(playerState.activity==='tv')playerState.player.position.set(492,0,496.6);
+    else playerState.player.position.set(503,0,492.35);
+    playerState.activity=null;
+  }else if(mode==='homeEnter'){
     playerState.player.position.set(500,0,510);
     insideHouse=true;
   }else if(mode==='homeExit'){
@@ -265,14 +288,15 @@ function animate(){
   const actorColliders=[];
   if(insideHouse){
     for(const actor of scene.userData.familyActors||[]){
-      actorColliders.push({type:'circle',x:actor.mesh.position.x,z:actor.mesh.position.z,radius:.78});
+      actorColliders.push({type:'circle',x:actor.mesh.position.x,z:actor.mesh.position.z,radius:.44});
     }
   }
   if(insideMarket&&scene.userData.cashier){
     const cashier=scene.userData.cashier;
-    actorColliders.push({type:'circle',x:cashier.position.x,z:cashier.position.z,radius:.78});
+    actorColliders.push({type:'circle',x:cashier.position.x,z:cashier.position.z,radius:.44});
   }
-  updatePlayer(playerState,controls.getMovement(),controls.getCamera().yaw,delta,worldColliders.concat(actorColliders),insideHouse||insideMarket?0:.5);
+  const movement=playerState.seated?{x:0,forward:0,running:false}:controls.getMovement();
+  updatePlayer(playerState,movement,controls.getCamera().yaw,delta,worldColliders.concat(actorColliders),insideHouse||insideMarket?0:.5);
   if(insideHouse)updateFamily(delta);
   updateInteraction();
   if(controls.consumeInteract())interact();
