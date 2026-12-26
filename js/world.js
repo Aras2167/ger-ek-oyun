@@ -93,12 +93,11 @@ export function createWorld(scene) {
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),interiorWall);
     mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh);
   };
-  // Güney duvarında çıkış kapısı için boşluk bırakılır.
+  // İç mekânın tüm duvarları kapalıdır; dışarı çıkış etkileşim tuşuyla yapılır.
   addInteriorWall(interiorX,3.5,interiorZ-14,36,7,.6);
   addInteriorWall(interiorX-18,3.5,interiorZ, .6,7,28);
   addInteriorWall(interiorX+18,3.5,interiorZ, .6,7,28);
-  addInteriorWall(interiorX-10.5,3.5,interiorZ+14,15,7,.6);
-  addInteriorWall(interiorX+10.5,3.5,interiorZ+14,15,7,.6);
+  addInteriorWall(interiorX,3.5,interiorZ+14,36,7,.6);
   // Büyük odanın tavanı, dekorları ve sıcak aydınlatması.
   const ceiling=new THREE.Mesh(new THREE.BoxGeometry(36,.5,28),material(0x554638));
   ceiling.position.set(interiorX,7.25,interiorZ); scene.add(ceiling);
@@ -123,8 +122,7 @@ export function createWorld(scene) {
     {type:'rect',minX:interiorX-18.3,maxX:interiorX-17.7,minZ:interiorZ-14,maxZ:interiorZ+14},
     {type:'rect',minX:interiorX+17.7,maxX:interiorX+18.3,minZ:interiorZ-14,maxZ:interiorZ+14},
     {type:'rect',minX:interiorX-18,maxX:interiorX+18,minZ:interiorZ-14.3,maxZ:interiorZ-13.7},
-    {type:'rect',minX:interiorX-18,maxX:interiorX-3,maxZ:interiorZ+14.3,minZ:interiorZ+13.7},
-    {type:'rect',minX:interiorX+3,maxX:interiorX+18,maxZ:interiorZ+14.3,minZ:interiorZ+13.7}
+    {type:'rect',minX:interiorX-18,maxX:interiorX+18,maxZ:interiorZ+14.3,minZ:interiorZ+13.7}
   );
 
   const cloudMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
