@@ -22,3 +22,9 @@ canvas:active{cursor:grabbing}
 #dialogue{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);width:min(88vw,420px);padding:13px 16px;border:2px solid #fff;border-radius:13px;background:#173b2bf2;color:#fff;text-align:center;font-size:14px;line-height:1.4;z-index:6;box-shadow:0 4px 16px #1238;pointer-events:none}
 #dialogue[hidden]{display:none}
 #interact{bottom:185px;min-width:170px}
+
+/* Conversation choices: both the NPC and player can take turns speaking. */
+#dialogue{pointer-events:auto;max-height:38vh;overflow:auto}
+.dialogueChoices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:11px}
+.dialogueChoices button{border:1px solid #fff;border-radius:9px;padding:9px 12px;background:#f0d39b;color:#382719;font-weight:700;font-size:13px;touch-action:manipulation}
+.playerLine{margin-bottom:7px;color:#ffe39b;font-weight:700}
