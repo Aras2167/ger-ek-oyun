@@ -53,7 +53,7 @@ export function createWorld(scene) {
   }
 
 
-  // Market dış cephesi: ön kapı açık, tabelası eve dönük.
+  // Market dış cephesi: dışarıdan giriş kapalı, tabelası eve dönük.
   const market=new THREE.Group();
   const marketWall=material(0xf0dfbd), marketRed=material(0xc94f42), marketGreen=material(0x4f8a54);
   const marketYaw=2.18;
@@ -67,13 +67,11 @@ export function createWorld(scene) {
   wallPart(0,3.15,2.5,2.4,.5,.35,marketWall);
   wallPart(0,3.55,0,7.8,.35,5.8,marketRed);
   wallPart(0,2.75,3.15,7.5,.22,1.1,marketGreen);
-  // Açık duran kapı kanadı ve kapı kasası.
-  wallPart(-1.18,1.45,2.34,.16,2.9,.22,darkWood);
-  wallPart(1.18,1.45,2.34,.16,2.9,.22,darkWood);
+  // Kapı kapalıdır; dışarıdan içeri geçiş fiziksel olarak engellenir.
   const shopDoor=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.65,.14),darkWood);
-  shopDoor.position.set(-.88,1.32,1.72);shopDoor.rotation.y=-.75;shopDoor.castShadow=true;market.add(shopDoor);
+  shopDoor.position.set(0,1.32,2.48);shopDoor.castShadow=true;market.add(shopDoor);
   const doorGlass=new THREE.Mesh(new THREE.BoxGeometry(.95,.9,.04),glass);
-  doorGlass.position.set(-.88,1.75,1.62);doorGlass.rotation.y=-.75;market.add(doorGlass);
+  doorGlass.position.set(0,1.75,2.39);market.add(doorGlass);
   // MARKET yazılı, uzaktan okunabilen tabela.
   const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
   const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#68432d';signCtx.fillRect(0,0,512,128);
@@ -91,6 +89,7 @@ export function createWorld(scene) {
   const addMarketCollider=(lx,lz,width,depth)=>{const p=localToWorld(lx,lz);colliders.push({type:'orientedRect',x:p.x,z:p.z,width,depth,yaw:marketYaw});};
   addMarketCollider(0,-2.5,7,.35);addMarketCollider(-3.5,0,.35,5);addMarketCollider(3.5,0,.35,5);
   addMarketCollider(-2.35,2.5,2.3,.35);addMarketCollider(2.35,2.5,2.3,.35);
+  addMarketCollider(0,2.5,2.1,.35);
 
   // Büyük market içi: raflar yalnızca iki yan duvarda, orta alan tamamen açık.
   const shopX=600,shopZ=500,shopFloor=material(0xc9b99b),shopInteriorWall=material(0xe8dfcf),shelfMat=material(0x80583b);
@@ -157,7 +156,9 @@ export function createWorld(scene) {
     {type:'rect',minX:shopX+20.7,maxX:shopX+21.3,minZ:shopZ-16,maxZ:shopZ+16},
     {type:'rect',minX:shopX-21,maxX:shopX+21,minZ:shopZ-16.3,maxZ:shopZ-15.7},
     {type:'rect',minX:shopX-21,maxX:shopX-1.05,minZ:shopZ+15.7,maxZ:shopZ+16.3},
-    {type:'rect',minX:shopX+1.05,maxX:shopX+21,minZ:shopZ+15.7,maxZ:shopZ+16.3}
+    {type:'rect',minX:shopX+1.05,maxX:shopX+21,minZ:shopZ+15.7,maxZ:shopZ+16.3},
+    // İçerideki kapı da kapalıdır; oyuncu yalnızca oyun etkileşimiyle çıkabilir.
+    {type:'rect',minX:shopX-1.1,maxX:shopX+1.1,minZ:shopZ+15.55,maxZ:shopZ+16.25}
   );
 
   // Ana adadaki ev: kapısı kapalı, yalnızca etkileşimle girilebilir.
@@ -200,7 +201,9 @@ export function createWorld(scene) {
     {type:'rect',minX:10.85,maxX:11.35,minZ:-10.75,maxZ:-5.25},
     {type:'rect',minX:5.0,maxX:11.0,minZ:-10.75,maxZ:-10.25},
     {type:'rect',minX:5.0,maxX:7.325,minZ:-5.75,maxZ:-5.25},
-    {type:'rect',minX:8.675,maxX:11.0,minZ:-5.75,maxZ:-5.25}
+    {type:'rect',minX:8.675,maxX:11.0,minZ:-5.75,maxZ:-5.25},
+    // Ana adadaki evin kapı boşluğu da fiziksel olarak kapalıdır.
+    {type:'rect',minX:7.3,maxX:8.7,minZ:-5.82,maxZ:-5.18}
   );
 
   // Ana adadan çok uzakta bulunan, daha geniş ayrı ev içi alanı.
@@ -265,7 +268,9 @@ export function createWorld(scene) {
     {type:'rect',minX:interiorX+17.7,maxX:interiorX+18.3,minZ:interiorZ-14,maxZ:interiorZ+14},
     {type:'rect',minX:interiorX-18,maxX:interiorX+18,minZ:interiorZ-14.3,maxZ:interiorZ-13.7},
     {type:'rect',minX:interiorX-18,maxX:interiorX-.675,minZ:interiorZ+13.7,maxZ:interiorZ+14.3},
-    {type:'rect',minX:interiorX+.675,maxX:interiorX+18,minZ:interiorZ+13.7,maxZ:interiorZ+14.3}
+    {type:'rect',minX:interiorX+.675,maxX:interiorX+18,minZ:interiorZ+13.7,maxZ:interiorZ+14.3},
+    // Ev iç kapısı kapalıdır; dışarı çıkış yalnızca KAPIDAN ÇIK etkileşimiyle olur.
+    {type:'rect',minX:interiorX-.7,maxX:interiorX+.7,minZ:interiorZ+13.55,maxZ:interiorZ+14.25}
   );
 
   const cloudMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
