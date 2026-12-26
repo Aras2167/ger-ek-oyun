@@ -127,7 +127,7 @@ export function createWorld(scene) {
   const tillTop=new THREE.Mesh(new THREE.BoxGeometry(4.1,.12,1.6),material(0x4c3428));tillTop.position.set(shopX+7,1.2,shopZ-6);scene.add(tillTop);
   const cashier=new THREE.Group();
   const cashierBody=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),material(0x3b7c9d));cashierBody.position.y=1.1;cashier.add(cashierBody);
-  const cashierHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),momSkin);cashierHead.position.y=2;cashier.add(cashierHead);
+  const cashierHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),material(0xe9b995));cashierHead.position.y=2;cashier.add(cashierHead);
   cashier.position.set(shopX+7,0,shopZ-4.5);cashier.rotation.y=Math.PI;scene.add(cashier);
   const shopLight=new THREE.PointLight(0xffe2b0,110,38,2);shopLight.position.set(shopX,6,shopZ);scene.add(shopLight);
   scene.userData.marketItems=marketItems;
