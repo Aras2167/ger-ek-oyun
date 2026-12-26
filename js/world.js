@@ -186,7 +186,12 @@ export function createWorld(scene) {
   addInteriorWall(interiorX,3.5,interiorZ-14,36,7,.6);
   addInteriorWall(interiorX-18,3.5,interiorZ, .6,7,28);
   addInteriorWall(interiorX+18,3.5,interiorZ, .6,7,28);
-  addInteriorWall(interiorX-10,3.5,interiorZ+14,16,7,.6);\n  addInteriorWall(interiorX+10,3.5,interiorZ+14,16,7,.6);\n  addInteriorWall(interiorX,6.5,interiorZ+14,4,1,.6);\n  const insideExitDoor=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.8,.16),interiorTrim);\n  insideExitDoor.position.set(interiorX,1.4,interiorZ+13.7);scene.add(insideExitDoor);\n  const insideDoorKnob=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),white);insideDoorKnob.position.set(interiorX+1,1.35,interiorZ+13.55);scene.add(insideDoorKnob);
+  addInteriorWall(interiorX-10,3.5,interiorZ+14,16,7,.6);
+  addInteriorWall(interiorX+10,3.5,interiorZ+14,16,7,.6);
+  addInteriorWall(interiorX,6.5,interiorZ+14,4,1,.6);
+  const insideExitDoor=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.8,.16),interiorTrim);
+  insideExitDoor.position.set(interiorX,1.4,interiorZ+13.7);scene.add(insideExitDoor);
+  const insideDoorKnob=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),white);insideDoorKnob.position.set(interiorX+1,1.35,interiorZ+13.55);scene.add(insideDoorKnob);
   // Büyük odanın tavanı, dekorları ve sıcak aydınlatması.
   const ceiling=new THREE.Mesh(new THREE.BoxGeometry(36,.5,28),material(0x554638));
   ceiling.position.set(interiorX,7.25,interiorZ); scene.add(ceiling);
@@ -229,7 +234,8 @@ export function createWorld(scene) {
     {type:'rect',minX:interiorX-18.3,maxX:interiorX-17.7,minZ:interiorZ-14,maxZ:interiorZ+14},
     {type:'rect',minX:interiorX+17.7,maxX:interiorX+18.3,minZ:interiorZ-14,maxZ:interiorZ+14},
     {type:'rect',minX:interiorX-18,maxX:interiorX+18,minZ:interiorZ-14.3,maxZ:interiorZ-13.7},
-    {type:'rect',minX:interiorX-18,maxX:interiorX-2,minZ:interiorZ+13.7,maxZ:interiorZ+14.3},\n    {type:'rect',minX:interiorX+2,maxX:interiorX+18,minZ:interiorZ+13.7,maxZ:interiorZ+14.3}
+    {type:'rect',minX:interiorX-18,maxX:interiorX-2,minZ:interiorZ+13.7,maxZ:interiorZ+14.3},
+    {type:'rect',minX:interiorX+2,maxX:interiorX+18,minZ:interiorZ+13.7,maxZ:interiorZ+14.3}
   );
 
   const cloudMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
