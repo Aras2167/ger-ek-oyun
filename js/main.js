@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=19';
+import { createWorld } from './world.js?v=20';
 import { createPlayer, updatePlayer } from './player.js?v=9';
 import { createControls } from './controls.js?v=8';
 import { updateCamera } from './camera.js?v=6';
@@ -102,7 +102,6 @@ function updateInteraction(){
     if(cashierDistance<2.5)setInteraction('cashier','KASİYERLE KONUŞ');
   }else{
     if(Math.hypot(p.x-8,p.z+3.4)<4.5)setInteraction('homeEnter','EVE GİR');
-    if(Math.hypot(p.x-marketInterior.entryX,p.z-marketInterior.entryZ)<3.4)setInteraction('marketEnter','MARKETE GİR');
   }
 }
 function interact(){
@@ -115,9 +114,8 @@ function interact(){
     playerState.player.position.set(8,0,-3.1);
     insideHouse=false;
   }else if(mode==='marketEnter'){
-    playerState.player.position.set(marketInterior.doorX,0,marketInterior.doorZ-2.8);
-    insideMarket=true;
-    showDialogue('Market: Hoş geldin! Listedeki ürünleri raflardan tek tek bul.');
+    // Market dış kapısı kapalıdır; adadan markete giriş yapılmaz.
+    showDialogue('Market şu anda dışarıdan kapalı.');
   }else if(mode==='marketExit'){
     playerState.player.position.set(marketInterior.exitX,0,marketInterior.exitZ);
     insideMarket=false;
