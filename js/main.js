@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=26';
+import { createWorld } from './world.js?v=27';
 import { createPlayer, updatePlayer } from './player.js?v=10';
 import { createControls } from './controls.js?v=8';
 import { updateCamera } from './camera.js?v=6';
@@ -262,7 +262,17 @@ function updateFamily(delta){
 function animate(){
   requestAnimationFrame(animate);
   const delta=Math.min(clock.getDelta(),.04);
-  updatePlayer(playerState,controls.getMovement(),controls.getCamera().yaw,delta,worldColliders,insideHouse||insideMarket?0:.5);
+  const actorColliders=[];
+  if(insideHouse){
+    for(const actor of scene.userData.familyActors||[]){
+      actorColliders.push({type:'circle',x:actor.mesh.position.x,z:actor.mesh.position.z,radius:.78});
+    }
+  }
+  if(insideMarket&&scene.userData.cashier){
+    const cashier=scene.userData.cashier;
+    actorColliders.push({type:'circle',x:cashier.position.x,z:cashier.position.z,radius:.78});
+  }
+  updatePlayer(playerState,controls.getMovement(),controls.getCamera().yaw,delta,worldColliders.concat(actorColliders),insideHouse||insideMarket?0:.5);
   if(insideHouse)updateFamily(delta);
   updateInteraction();
   if(controls.consumeInteract())interact();
