@@ -50,7 +50,7 @@ export function createWorld(scene) {
     const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.75,0),stone);
     rock.position.set(rx,.05,rz); rock.rotation.set(Math.random(),Math.random(),Math.random());
     rock.scale.y=.65; rock.castShadow=true; scene.add(rock);
-    colliders.push({type:'circle',x:rx,z:rz,radius:.72});
+    colliders.push({type:'circle',x:rx,z:rz,radius:.55});
   }
 
 
@@ -231,7 +231,7 @@ export function createWorld(scene) {
     });
     group.position.set(x,0,z);scene.add(group);
     const item={id:name,name,price:productPrices[i],unit:productUnits[i],stock:300,mesh:group,position:new THREE.Vector3(x,0,z),collected:false,refreshLabel:drawLabel};
-    colliders.push({type:'circle',x,z,radius:.72});
+    colliders.push({type:'circle',x,z,radius:.55});
     drawLabel(item.stock);marketItems.push(item);
   });
   const till=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.2,2),darkWood);till.position.set(shopX,.6,shopZ-12.5);till.castShadow=true;scene.add(till);
@@ -331,7 +331,7 @@ export function createWorld(scene) {
   rug.position.set(interiorX,0,interiorZ); scene.add(rug);
   // Mobilyalar için oyuncu çarpışma sınırları.
   colliders.push(
-    {type:'rect',minX:interiorX-11.6,maxX:interiorX-4.4,minZ:interiorZ-7.4,maxZ:interiorZ-4.6},
+    // TV ünitesi, bilgisayar masası ve mutfak: koltuk önü oturma alanı açık bırakılır.
     {type:'rect',minX:interiorX-11.0,maxX:interiorX-5.0,minZ:interiorZ-13.2,maxZ:interiorZ-10.8},
     {type:'rect',minX:interiorX+.7,maxX:interiorX+5.8,minZ:interiorZ-12.2,maxZ:interiorZ-9.8},
     {type:'rect',minX:interiorX+6.2,maxX:interiorX+13.8,minZ:interiorZ-6.3,maxZ:interiorZ-3.7}
@@ -364,6 +364,10 @@ export function createWorld(scene) {
   furniturePart(new THREE.BoxGeometry(1.52,.9,.035),material(0x438c9e),interiorX+3,1.68,interiorZ-11.46);
   furniturePart(new THREE.BoxGeometry(1.9,.08,.65),material(0x343c46),interiorX+3,.12,interiorZ-10.8);
   furniturePart(new THREE.BoxGeometry(.48,.95,.75),material(0x252d35),interiorX+5.4,.5,interiorZ-10.9);
+  // Bilgisayar sandalyesi: masanın önünde, oturma etkileşimi için boşluk bırakır.
+  furniturePart(new THREE.CylinderGeometry(.48,.48,.18,12),material(0x303943),interiorX+3,.58,interiorZ-8.55);
+  furniturePart(new THREE.CylinderGeometry(.08,.08,.62,8),interiorTrim,interiorX+3,.27,interiorZ-8.55);
+  furniturePart(new THREE.BoxGeometry(.9,.95,.18),material(0x303943),interiorX+3,1.08,interiorZ-8.95);
   // Mutfak tezgâhı, dolaplar, evye, ocak ve buzdolabı.
   furniturePart(new THREE.BoxGeometry(7,.95,1.35),material(0x8c6345),interiorX+10,.55,interiorZ-5);
   furniturePart(new THREE.BoxGeometry(7.15,.16,1.5),material(0xe8e3d8),interiorX+10,1.08,interiorZ-5);
