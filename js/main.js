@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=12';
+import { createWorld } from './world.js?v=13';
 import { createPlayer, updatePlayer } from './player.js?v=8';
 import { createControls } from './controls.js?v=7';
 import { updateCamera } from './camera.js?v=5';
@@ -82,7 +82,7 @@ function updateInteraction(){
   }else if(insideMarket){
     if(Math.hypot(p.x-marketInterior.doorX,p.z-marketInterior.doorZ)<3.2)setInteraction('marketExit','MARKETTEN ÇIK');
     if(questState==='shopping'){
-      let nearest=null,nearestDistance=2.7;
+      let nearest=null,nearestDistance=1.9;
       for(const item of marketItems){
         if(item.collected||!shoppingList.includes(item.name))continue;
         const distance=Math.hypot(p.x-item.position.x,p.z-item.position.z);
@@ -91,11 +91,10 @@ function updateInteraction(){
       if(nearest)setInteraction('product','AL: '+nearest.name.toLocaleUpperCase('tr-TR'),nearest);
     }
     const cashierDistance=Math.hypot(p.x-marketInterior.cashierX,p.z-marketInterior.cashierZ);
-    if(cashierDistance<3.2)setInteraction('cashier','KASİYERLE KONUŞ');
+    if(cashierDistance<2.5)setInteraction('cashier','KASİYERLE KONUŞ');
   }else{
     if(Math.hypot(p.x-8,p.z+3.4)<4.5)setInteraction('homeEnter','EVE GİR');
-    const marketDoorX=-15.95,marketDoorZ=8.55;
-    if(questState==='shopping'&&Math.hypot(p.x-marketDoorX,p.z-marketDoorZ)<4.2)setInteraction('marketEnter','MARKETE GİR');
+    if(Math.hypot(p.x-marketInterior.entryX,p.z-marketInterior.entryZ)<3.4)setInteraction('marketEnter','MARKETE GİR');
   }
   refreshQuestPanel();
 }
@@ -136,12 +135,18 @@ function interact(){
     collectedItems.add(targetItem.name);
     showDialogue(targetItem.name+' sepete eklendi.');
   }else if(mode==='cashier'){
+    if(questState==='none'){
+      showDialogue('Kasiyer: Merhaba! Alışveriş listeni annen verebilir.');
+    }else if(questState==='return'){
+      showDialogue('Kasiyer: Alışveriş tamamlandı. İyi günler!');
+    }else {
     const missing=shoppingList.filter(item=>!collectedItems.has(item));
     if(missing.length){
       showDialogue('Kasiyer: Henüz eksik ürünlerin var: '+missing.join(', ')+'. Raflara tekrar bak.');
     }else{
       questState='return';
       showDialogue('Kasiyer: Hepsi tamam! Alışverişin bitti. Şimdi eve dön.');
+    }
     }
   }
   playerState.velocityY=0;
