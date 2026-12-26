@@ -93,7 +93,7 @@ function refreshQuestPanel(){
     '<small>'+complete+'/'+required+' listedeki ürün sepete eklendi.</small>'+
     '<small>Sepet: '+basketLabel()+'</small>'+
     '<small>Sepet tutarı: ₺'+basketTotal()+' · Cüzdan: ₺'+wallet+'</small>'+
-    '<small>Ödeme kasada yapılır. Eksik ürünle de eve dönebilirsin.</small>'+
+    '<small>Ödeme kasada yapılır.</small>'+
     (questState==='return'?'<small>Eve dönüp annene haber ver.</small>':'');
 }
 function setInteraction(mode,label,item=null){
@@ -148,21 +148,20 @@ function interact(){
       collectedItems.clear();for(const key of Object.keys(purchasedCounts))delete purchasedCounts[key];for(const key of Object.keys(basket))delete basket[key];
       for(const item of marketItems){item.stock=99;item.refreshLabel(item.stock);item.mesh.visible=true;}
       budget=500;wallet+=budget;totalSpent=0;questState='shopping';
-      showDialogue('Anne: Alışveriş listeni hazırladım. Ürünleri sepete koy, sonra kasada öde. Eksik kalırsa da eve gelebilirsin.',[{label:'Tamam, anladım',say:'Tamam anne, alışverişe başlıyorum.',answer:'Anne: Dikkatli ol, poşet de almayı unutma.'},{label:'Poşet alabilir miyim?',say:'Poşet de alacağım.',answer:'Anne: Tabii, marketteki poşet rafından alabilirsin.'}]);
+      showDialogue('Anne: Alışveriş listeni hazırladım. Ürünleri sepete koy, sonra kasada öde.',[{label:'Tamam, anladım',say:'Tamam anne, alışverişe başlıyorum.',answer:'Anne: Dikkatli ol, poşet de almayı unutma.'},{label:'Poşet alabilir miyim?',say:'Poşet de alacağım.',answer:'Anne: Tabii, marketteki poşet rafından alabilirsin.'}]);
     }else if(questState==='return'){
       showDialogue('Anne: Alışveriş için teşekkür ederim. Cüzdanında ₺'+wallet+' kaldı.',[{label:'Rica ederim',say:'Rica ederim anne.',answer:'Anne: Ellerine sağlık!'}]);
       questState='none';shoppingList=[];collectedItems.clear();budget=0;totalSpent=0;
     }else{
-      showDialogue('Anne: Önce markete git ve listedeki ürünleri raflardan topla.');
+      showDialogue('Anne: Alışverişe başladığında listeyi takip edebilirsin.');
     }
   }else if(mode==='product'&&targetItem){
-    if(targetItem.stock<=0){showDialogue('Bu ürün tükenmiş.');}
+    if(targetItem.stock<=0){}
     else{
       const name=targetItem.name;basket[name]=basketCount(name)+1;
       targetItem.stock--;targetItem.refreshLabel(targetItem.stock);if(targetItem.stock<=0)targetItem.mesh.visible=false;
       const required=shoppingList.find(item=>item.name===name);
       if(required&&basketCount(name)<=required.quantity)collectedItems.add(name);
-      showDialogue(name+' sepete eklendi. Ödeme kasada yapılacak.',[{label:'Devam et',say:'Tamam, alışverişe devam ediyorum.',answer:'Kasiyer: Ödeme için kasaya geldiğinde haber ver.'}]);
     }
   }else if(mode==='cashier'){
     if(questState==='none'){
