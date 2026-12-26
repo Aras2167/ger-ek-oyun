@@ -109,10 +109,10 @@ export function createWorld(scene) {
   const innerFrameMat=material(0x68432d);
   for(const dx of [-1.15,1.15]){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,3,.2),innerFrameMat);post.position.set(shopX+dx,1.5,shopZ+15.72);scene.add(post);}
   const topFrame=new THREE.Mesh(new THREE.BoxGeometry(2.4,.18,.2),innerFrameMat);topFrame.position.set(shopX,2.95,shopZ+15.72);scene.add(topFrame);
-  const productNames=['Ekmek','Süt','Yumurta','Elma','Peynir','Domates','Makarna','Pirinç','Muz','Su','Yoğurt','Patates','Salatalık','Portakal','Poşet'];
-  const productPrices=[18,32,45,12,58,16,28,35,14,10,30,15,13,17,2];
-  const productUnits=['adet','şişe','adet','kg','kg','kg','paket','kg','kg','şişe','adet','kg','kg','kg','adet'];
-  const productColors=[0xd69a36,0x8bc8e8,0xf0e6c9,0xd94b3d,0xe7c44d,0xf2a4b4,0xd6b58b,0xc7a56b,0xe8d05c,0x58a9d4,0xe8e1cf,0x9c7446,0x4d9b55,0xef8c36,0xd8c7a5];
+  const productNames=['Ekmek','Süt','Yumurta','Elma','Peynir','Domates','Makarna','Pirinç','Muz','Su','Yoğurt','Patates','Salatalık','Portakal'];
+  const productPrices=[18,32,45,12,58,16,28,35,14,10,30,15,13,17];
+  const productUnits=['adet','şişe','adet','kg','kg','kg','paket','kg','kg','şişe','adet','kg','kg','kg'];
+  const productColors=[0xd69a36,0x8bc8e8,0xf0e6c9,0xd94b3d,0xe7c44d,0xf2a4b4,0xd6b58b,0xc7a56b,0xe8d05c,0x58a9d4,0xe8e1cf,0x9c7446,0x4d9b55,0xef8c36];
   const marketItems=[];
   const makeShelf=(side)=>{
     const x=shopX+side*18.6;
@@ -263,6 +263,26 @@ export function createWorld(scene) {
     leg.position.set(x,.32,0); mom.add(leg);
   }
   mom.position.set(506,0,500); mom.rotation.y=-Math.PI/2; scene.add(mom);
+
+  // Baba ve kardeş: ev içinde ayrı ayrı konuşulabilen aile üyeleri.
+  function makeFamilyMember(clothesColor,hairColor){
+    const person=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.46,.9,4,8),material(clothesColor));
+    body.position.y=1.1;body.castShadow=true;person.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.36,12,10),momSkin);
+    head.position.y=1.98;head.castShadow=true;person.add(head);
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.38,10,8,0,Math.PI*2,0,Math.PI*.72),material(hairColor));
+    hair.position.y=2.1;person.add(hair);
+    for(const x of [-.19,.19]){
+      const leg=new THREE.Mesh(new THREE.BoxGeometry(.19,.5,.2),darkWood);
+      leg.position.set(x,.28,0);person.add(leg);
+    }
+    scene.add(person);return person;
+  }
+  const dad=makeFamilyMember(0x477b9d,0x3c3029);
+  dad.position.set(493,0,501);dad.rotation.y=Math.PI/2;
+  const sibling=makeFamilyMember(0xe0a34a,0x593b2b);
+  sibling.scale.setScalar(.82);sibling.position.set(511,0,499);sibling.rotation.y=-Math.PI/2;
 
   const warmLight=new THREE.PointLight(0xffd69a,95,55,2);
   warmLight.position.set(interiorX,5.8,interiorZ); scene.add(warmLight);
