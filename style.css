@@ -13,7 +13,8 @@ canvas:active{cursor:grabbing}
 #interact{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:14px 24px;border:2px solid #fff;border-radius:14px;background:#8b4e2d;color:#fff;font-weight:bold;font-size:15px;z-index:5;box-shadow:0 4px 14px #1238}
 #interact[hidden]{display:none}
 
-#questPanel{position:fixed;left:12px;top:105px;max-width:230px;padding:12px 15px;border:1px solid #ffffff88;border-radius:12px;background:#173b2beF;color:#fff;text-shadow:0 1px 3px #0008;z-index:4;font-size:13px;line-height:1.45;box-shadow:0 4px 14px #1235}
+/* Shopping list moved to the upper-right, below the help panel. */
+#questPanel{position:fixed;right:12px;top:105px;left:auto;width:min(220px,calc(100vw - 24px));max-width:220px;padding:12px 15px;border:1px solid #ffffff88;border-radius:12px;background:#173b2beF;color:#fff;text-shadow:0 1px 3px #0008;z-index:4;font-size:13px;line-height:1.45;box-shadow:0 4px 14px #1235;pointer-events:none}
 #questPanel ul{margin:7px 0;padding-left:20px}
 #questPanel small{display:block;margin-top:7px;opacity:.9}
 #questPanel[hidden]{display:none}
@@ -21,6 +22,3 @@ canvas:active{cursor:grabbing}
 #dialogue{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);width:min(88vw,420px);padding:13px 16px;border:2px solid #fff;border-radius:13px;background:#173b2bf2;color:#fff;text-align:center;font-size:14px;line-height:1.4;z-index:6;box-shadow:0 4px 16px #1238;pointer-events:none}
 #dialogue[hidden]{display:none}
 #interact{bottom:185px;min-width:170px}
-
-/* Quest text is informational only; never intercept movement touches. */
-#questPanel{pointer-events:none}
