@@ -14,7 +14,7 @@ canvas:active{cursor:grabbing}
 /* Wallet and shopping list stay in the upper-right corner. */
 #moneyDisplay{position:fixed;right:12px;top:12px;min-width:88px;padding:8px 12px;border:1px solid #ffffffaa;border-radius:10px;background:#173b2bf2;color:#ffe39b;font-weight:800;font-size:15px;text-align:center;z-index:7;box-shadow:0 3px 12px #1235;pointer-events:none}
 /* Shopping list sits below the wallet. */
-#questPanel{position:fixed;right:12px;top:105px;left:auto;width:min(260px,calc(100vw - 24px));max-width:260px;padding:13px 16px;border:1px solid #ffffff88;border-radius:12px;background:#173b2beF;color:#fff;text-shadow:0 1px 3px #0008;z-index:4;font-size:13px;line-height:1.5;box-shadow:0 4px 14px #1235;pointer-events:none}
+#questPanel{position:fixed;right:12px;top:105px;left:auto;width:min(260px,calc(100vw - 24px));max-width:260px;max-height:calc(100dvh - 125px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:13px 16px;border:1px solid #ffffff88;border-radius:12px;background:#173b2beF;color:#fff;text-shadow:0 1px 3px #0008;z-index:8;font-size:13px;line-height:1.5;box-shadow:0 4px 14px #1235;pointer-events:auto;scrollbar-width:thin;}
 #questPanel ul{margin:7px 0;padding-left:20px}
 #questPanel small{display:block;margin-top:7px;opacity:.9}
 #questPanel[hidden]{display:none}
