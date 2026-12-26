@@ -19,11 +19,12 @@ export function createPlayer(scene) {
     const foot=new THREE.Mesh(new THREE.BoxGeometry(.24,.16,.38),shoe);
     foot.position.set(x,.12,.08); foot.castShadow=true; player.add(foot);
   }
+  player.position.y=.5;
   scene.add(player);
   return { player, legs, velocityY:0, onGround:true };
 }
 
-export function updatePlayer(state, input, cameraYaw, delta, obstacles=[]) {
+export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groundY=0) {
   const {player,legs}=state;
   const length=Math.hypot(input.x,input.forward);
   let moveX=0,moveZ=0;
@@ -78,7 +79,7 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[]) {
   if(distance<100 && distance>49){player.position.x*=49/distance;player.position.z*=49/distance;}
   state.velocityY-=20*delta;
   player.position.y+=state.velocityY*delta;
-  if(player.position.y<=0){player.position.y=0;state.velocityY=0;state.onGround=true;}
+  if(player.position.y<=groundY){player.position.y=groundY;state.velocityY=0;state.onGround=true;}
 }
 export function jumpPlayer(state){
   if(state.onGround){state.velocityY=8;state.onGround=false;}
