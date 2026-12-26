@@ -131,8 +131,82 @@ export function createWorld(scene) {
     const side=i<8?-1:1,slot=i%8;
     const x=shopX+side*16.9,z=shopZ-10.5+slot*2.8;
     const group=new THREE.Group();
-    const box=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.95),material(productColors[i]));box.position.y=.38;box.castShadow=true;box.receiveShadow=true;group.add(box);
-    const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.08,.13,.98),white);stripe.position.y=.62;group.add(stripe);
+    const addPart=(geometry,mat,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{
+      const mesh=new THREE.Mesh(geometry,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);
+      mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
+    };
+    const colored=material(productColors[i],.72), green=material(0x397b3d), cream=material(0xf4e8c9);
+    const bottle=(color)=>{
+      addPart(new THREE.CylinderGeometry(.28,.34,.72,16),material(color,.28),0,.42,0);
+      addPart(new THREE.CylinderGeometry(.19,.25,.2,14),material(color,.28),0,.87,0);
+      addPart(new THREE.CylinderGeometry(.115,.115,.22,12),cream,0,1.08,0);
+      addPart(new THREE.CylinderGeometry(.13,.13,.1,12),material(0xd64a3e),0,1.23,0);
+      addPart(new THREE.BoxGeometry(.44,.25,.025),white,0,.46,.33);
+    };
+    switch(name){
+      case 'Ekmek':
+        addPart(new THREE.SphereGeometry(.55,20,14),material(0xc8893d),0,.4,0,1,.66,.72);
+        addPart(new THREE.SphereGeometry(.48,18,12),material(0xe9bd72),0,.48,0,1,.57,.68);
+        for(let k=-1;k<=1;k++)addPart(new THREE.BoxGeometry(.055,.018,.52),material(0xb77a36),k*.2,.79,0);
+        break;
+      case 'Süt': bottle(0xe7f5fb); break;
+      case 'Yumurta':
+        addPart(new THREE.BoxGeometry(1.05,.28,.88),material(0xb58d65),0,.2,0);
+        for(let row=0;row<2;row++)for(let col=0;col<3;col++)
+          addPart(new THREE.SphereGeometry(.19,12,10),cream,(col-1)*.3,.43,(row-.5)*.34,.82,1.15,.82);
+        break;
+      case 'Elma':
+        addPart(new THREE.SphereGeometry(.42,18,14),material(0xd83d32),0,.43,0,1,.95,1);
+        addPart(new THREE.CylinderGeometry(.035,.045,.18,8),trunk,0,.85,0);
+        addPart(new THREE.SphereGeometry(.13,10,8),green,.12,.91,0,1.5,.35,.7);
+        break;
+      case 'Peynir': {
+        const shape=new THREE.Shape();shape.moveTo(-.5,0);shape.lineTo(.5,0);shape.lineTo(.25,.65);shape.lineTo(-.5,0);
+        const wedge=new THREE.ExtrudeGeometry(shape,{depth:.72,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.035});
+        addPart(wedge,material(0xf0c84f),0,.08,-.36);
+        for(const [x,y,z] of [[-.18,.25,-.12],[.13,.3,.12],[.02,.18,.28]])addPart(new THREE.SphereGeometry(.07,8,6),material(0xd8a92d),x,y,z);
+        break;
+      }
+      case 'Domates':
+        addPart(new THREE.SphereGeometry(.4,18,14),material(0xd94b36),0,.42,0,1,.88,1);
+        for(let k=0;k<5;k++){const leaf=addPart(new THREE.ConeGeometry(.13,.28,5),green,Math.cos(k*1.256)*.13,.78,Math.sin(k*1.256)*.13);leaf.rotation.z=Math.PI/2;}
+        break;
+      case 'Makarna':
+        addPart(new THREE.BoxGeometry(.78,.95,.18),material(0xd9b35f),0,.52,0);
+        addPart(new THREE.BoxGeometry(.8,.12,.2),material(0x477b91),0,.98,0);
+        for(let k=0;k<5;k++)addPart(new THREE.CylinderGeometry(.025,.025,.55,6),material(0xe9cf8c),-.25+k*.12,.48,.12);
+        break;
+      case 'Pirinç':
+        addPart(new THREE.CylinderGeometry(.34,.4,.9,16),material(0xf1eadb),0,.5,0);
+        addPart(new THREE.CylinderGeometry(.36,.36,.12,16),material(0x5b8c63),0,.98,0);
+        addPart(new THREE.BoxGeometry(.42,.25,.025),white,0,.48,.36);
+        break;
+      case 'Muz': {
+        const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.42,.65,0),new THREE.Vector3(-.22,.28,0),new THREE.Vector3(.12,.22,0),new THREE.Vector3(.42,.55,0)]);
+        addPart(new THREE.TubeGeometry(curve,18,.14,10,false),material(0xf0d34e),0,0,0);
+        addPart(new THREE.SphereGeometry(.09,8,6),trunk,-.42,.65,0);
+        addPart(new THREE.SphereGeometry(.09,8,6),trunk,.42,.55,0);
+        break;
+      }
+      case 'Su': bottle(0x55b9e8); break;
+      case 'Yoğurt':
+        addPart(new THREE.CylinderGeometry(.34,.28,.72,16),material(0xf7f1e5),0,.42,0);
+        addPart(new THREE.CylinderGeometry(.36,.36,.09,16),material(0x5797c6),0,.82,0);
+        addPart(new THREE.BoxGeometry(.4,.24,.025),white,0,.43,.29);
+        break;
+      case 'Patates':
+        addPart(new THREE.SphereGeometry(.4,16,12),material(0x9c7045),0,.36,0,1.2,.72,.78);
+        for(let k=0;k<4;k++)addPart(new THREE.SphereGeometry(.025,6,5),material(0x60452f),-.2+k*.13,.48,.27);
+        break;
+      case 'Salatalık':
+        addPart(new THREE.CylinderGeometry(.22,.25,.95,14),material(0x4c984e),0,.48,0);
+        addPart(new THREE.SphereGeometry(.22,12,8),material(0x4c984e),0,.95,0);
+        break;
+      case 'Portakal':
+        addPart(new THREE.SphereGeometry(.4,18,14),material(0xf18a28),0,.42,0);
+        addPart(new THREE.SphereGeometry(.07,8,6),green,0,.82,0,.8,.35,.8);
+        break;
+    }
     const labelCanvas=document.createElement('canvas');labelCanvas.width=384;labelCanvas.height=96;
     const labelCtx=labelCanvas.getContext('2d');
     const drawLabel=(stock)=>{labelCtx.clearRect(0,0,384,96);labelCtx.fillStyle='#49372b';labelCtx.fillRect(0,0,384,96);labelCtx.fillStyle='#fff8e8';labelCtx.font='bold 35px Arial';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(name+'  ₺'+productPrices[i]+'/'+productUnits[i],192,34);labelCtx.font='bold 24px Arial';labelCtx.fillText('Stok: '+stock,192,73);labelTexture.needsUpdate=true;};
@@ -236,10 +310,42 @@ export function createWorld(scene) {
   ceiling.position.set(interiorX,7.25,interiorZ); scene.add(ceiling);
   const rug=new THREE.Mesh(new THREE.BoxGeometry(13,.08,8),material(0x9e493d));
   rug.position.set(interiorX,0,interiorZ); scene.add(rug);
-  const sofa=new THREE.Mesh(new THREE.BoxGeometry(7,1.2,2.2),material(0x416d70));
-  sofa.position.set(interiorX-8,.65,interiorZ-6); sofa.castShadow=true; scene.add(sofa);
-  const table=new THREE.Mesh(new THREE.BoxGeometry(4,.35,2.5),interiorTrim);
-  table.position.set(interiorX,1.1,interiorZ-5); table.castShadow=true; scene.add(table);
+  // Oturma alanı: ayaklar, minderler, sırtlık ve kolçakları ayrı modeller.
+  const furniturePart=(geometry,mat,x,y,z)=>{
+    const mesh=new THREE.Mesh(geometry,mat);mesh.position.set(x,y,z);
+    mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;
+  };
+  const sofaX=interiorX-8,sofaZ=interiorZ-6,sofaMat=material(0x39777a),cushionMat=material(0x6a9b98);
+  furniturePart(new THREE.BoxGeometry(6.8,.55,2.15),sofaMat,sofaX,.62,sofaZ);
+  furniturePart(new THREE.BoxGeometry(6.7,1.25,.38),sofaMat,sofaX,1.35,sofaZ-.9);
+  furniturePart(new THREE.BoxGeometry(.42,1.05,2.1),sofaMat,sofaX-3.2,1.05,sofaZ);
+  furniturePart(new THREE.BoxGeometry(.42,1.05,2.1),sofaMat,sofaX+3.2,1.05,sofaZ);
+  for(let k=-1;k<=1;k++)furniturePart(new THREE.BoxGeometry(1.85,.22,1.45),cushionMat,sofaX+k*2.05,1.02,sofaZ+.12);
+  for(const x of [-2.8,2.8])for(const z of [-.75,.75])furniturePart(new THREE.CylinderGeometry(.09,.09,.55,8),interiorTrim,sofaX+x,.28,sofaZ+z);
+  // Orta sehpa.
+  furniturePart(new THREE.BoxGeometry(4,.2,2.1),interiorTrim,interiorX,1.0,interiorZ-5);
+  for(const x of [-1.7,1.7])for(const z of [-.8,.8])furniturePart(new THREE.BoxGeometry(.13,.9,.13),interiorTrim,interiorX+x,.48,interiorZ-5+z);
+  // TV ünitesi ve büyük ekran.
+  furniturePart(new THREE.BoxGeometry(5,.75,.8),interiorTrim,interiorX-8,.42,interiorZ-12);
+  furniturePart(new THREE.BoxGeometry(4.4,2.35,.22),material(0x171d25),interiorX-8,2.0,interiorZ-12.15);
+  furniturePart(new THREE.BoxGeometry(4.05,1.98,.035),material(0x285b70,.2),interiorX-8,2.02,interiorZ-12.02);
+  furniturePart(new THREE.BoxGeometry(.65,.18,.48),material(0x30343b),interiorX-8,3.25,interiorZ-12.05);
+  // Bilgisayar masası, monitör, klavye ve kasa.
+  furniturePart(new THREE.BoxGeometry(4.2,.2,1.8),interiorTrim,interiorX+3,.95,interiorZ-11);
+  for(const x of [interiorX+1.3,interiorX+4.7])for(const z of [interiorZ-11.65,interiorZ-10.35])
+    furniturePart(new THREE.BoxGeometry(.14,.9,.14),interiorTrim,x,.48,z);
+  furniturePart(new THREE.BoxGeometry(1.75,1.15,.12),material(0x202832),interiorX+3,1.65,interiorZ-11.55);
+  furniturePart(new THREE.BoxGeometry(1.52,.9,.035),material(0x438c9e),interiorX+3,1.68,interiorZ-11.46);
+  furniturePart(new THREE.BoxGeometry(1.9,.08,.65),material(0x343c46),interiorX+3,.12,interiorZ-10.8);
+  furniturePart(new THREE.BoxGeometry(.48,.95,.75),material(0x252d35),interiorX+5.4,.5,interiorZ-10.9);
+  // Mutfak tezgâhı, dolaplar, evye, ocak ve buzdolabı.
+  furniturePart(new THREE.BoxGeometry(7,.95,1.35),material(0x8c6345),interiorX+10,.55,interiorZ-5);
+  furniturePart(new THREE.BoxGeometry(7.15,.16,1.5),material(0xe8e3d8),interiorX+10,1.08,interiorZ-5);
+  for(let k=0;k<4;k++)furniturePart(new THREE.BoxGeometry(1.55,.72,.08),material(0x6b4936),interiorX+7.45+k*1.7,.55,interiorZ-4.28);
+  furniturePart(new THREE.BoxGeometry(1.25,.08,.82),material(0x8b9da2),interiorX+8.2,1.19,interiorZ-5);
+  for(const x of [interiorX+9.6,interiorX+10.6])furniturePart(new THREE.TorusGeometry(.25,.045,8,18),material(0x30363b),x,1.2,interiorZ-5);
+  furniturePart(new THREE.BoxGeometry(1.8,4.4,1.7),material(0xe9e9df),interiorX+15.4,2.2,interiorZ-7);
+  furniturePart(new THREE.BoxGeometry(1.82,.12,1.72),material(0x8db8c7),interiorX+15.4,3.1,interiorZ-7);
   const bed=new THREE.Mesh(new THREE.BoxGeometry(6,.8,8),material(0xeee2c9));
   bed.position.set(interiorX+10,.45,interiorZ+5); bed.castShadow=true; scene.add(bed);
   const bedHead=new THREE.Mesh(new THREE.BoxGeometry(6,2,.35),interiorTrim);
@@ -258,10 +364,12 @@ export function createWorld(scene) {
   momHairCap.position.y=2.18; mom.add(momHairCap);
   const apronMesh=new THREE.Mesh(new THREE.BoxGeometry(.62,.85,.12),momApron);
   apronMesh.position.set(0,1.12,.43); mom.add(apronMesh);
+  const momLegs=[];
   for(const x of [-.2,.2]){
     const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.55,.22),darkWood);
-    leg.position.set(x,.32,0); mom.add(leg);
+    leg.position.set(x,.32,0); mom.add(leg);momLegs.push(leg);
   }
+  mom.userData.walkLegs=momLegs;
   mom.position.set(506,0,500); mom.rotation.y=-Math.PI/2; scene.add(mom);
 
   // Baba ve kardeş: ev içinde ayrı ayrı konuşulabilen aile üyeleri.
@@ -273,16 +381,23 @@ export function createWorld(scene) {
     head.position.y=1.98;head.castShadow=true;person.add(head);
     const hair=new THREE.Mesh(new THREE.SphereGeometry(.38,10,8,0,Math.PI*2,0,Math.PI*.72),material(hairColor));
     hair.position.y=2.1;person.add(hair);
+    const legs=[];
     for(const x of [-.19,.19]){
       const leg=new THREE.Mesh(new THREE.BoxGeometry(.19,.5,.2),darkWood);
-      leg.position.set(x,.28,0);person.add(leg);
+      leg.position.set(x,.28,0);person.add(leg);legs.push(leg);
     }
+    person.userData.walkLegs=legs;
     scene.add(person);return person;
   }
   const dad=makeFamilyMember(0x477b9d,0x3c3029);
   dad.position.set(493,0,501);dad.rotation.y=Math.PI/2;
   const sibling=makeFamilyMember(0xe0a34a,0x593b2b);
   sibling.scale.setScalar(.82);sibling.position.set(511,0,499);sibling.rotation.y=-Math.PI/2;
+  scene.userData.familyActors=[
+    {id:'mom',mesh:mom,speed:1.25,waypoints:[[506,500],[509,496],[509,491],[505,491],[503,496]]},
+    {id:'dad',mesh:dad,speed:.95,waypoints:[[493,501],[495,497],[493,491],[497,491],[497,496]]},
+    {id:'sibling',mesh:sibling,speed:1.55,waypoints:[[511,499],[506,499],[505,494],[510,492],[512,496]]}
+  ];
 
   const warmLight=new THREE.PointLight(0xffd69a,95,55,2);
   warmLight.position.set(interiorX,5.8,interiorZ); scene.add(warmLight);
