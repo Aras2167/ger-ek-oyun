@@ -55,6 +55,34 @@ export function createWorld(scene) {
   const spawnPad=new THREE.Mesh(new THREE.CircleGeometry(8,32),grassLight);
   spawnPad.rotation.x=-Math.PI/2;spawnPad.position.set(0,.005,0);spawnPad.receiveShadow=true;scene.add(spawnPad);
 
+
+  // Mahallede ağaç yoğunluğu azaltıldı; yerine farklı işlevlerde yeni binalar eklendi.
+  const addCommunityBuilding=(x,z,{wallColor=0xd9c7a2,roofColor=0x8c5140,sign='MAHALLE'}={})=>{
+    const g=new THREE.Group();
+    const wallMat=material(wallColor),roofMat=material(roofColor),frameMat=material(0x5b4030),glassMat=new THREE.MeshStandardMaterial({color:0x8bcbdc,roughness:.22});
+    const part=(geo,mat,px,py,pz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
+    part(new THREE.BoxGeometry(7,3.6,6),wallMat,0,1.8,0);
+    part(new THREE.BoxGeometry(7.7,.35,6.7),roofMat,0,3.78,0);
+    part(new THREE.BoxGeometry(1.25,2.45,.12),frameMat,0,1.23,3.06);
+    for(const wx of [-2.25,2.25]){
+      part(new THREE.BoxGeometry(1.35,1.05,.1),glassMat,wx,2.15,3.08);
+      part(new THREE.BoxGeometry(1.48,.12,.14),frameMat,wx,2.15,3.13);
+      part(new THREE.BoxGeometry(.12,1.15,.14),frameMat,wx,2.15,3.13);
+    }
+    const board=part(new THREE.BoxGeometry(3.1,.62,.16),material(0x245b49),0,3.15,3.12);
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#245b49';ctx.fillRect(0,0,512,128);ctx.fillStyle='#fff4d8';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign,256,66);
+    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(2.9,.5),new THREE.MeshBasicMaterial({map:tex,transparent:true}));label.position.set(0,3.15,3.215);g.add(label);
+    g.position.set(x,0,z);scene.add(g);
+    colliders.push({type:'rect',minX:x-3.65,maxX:x+3.65,minZ:z-3.15,maxZ:z+3.15});
+    return g;
+  };
+  addCommunityBuilding(-42,-12,{wallColor:0xe1d2b5,roofColor:0x3c7e83,sign:'İŞ MERKEZİ'});
+  addCommunityBuilding(-43,22,{wallColor:0xd5c5a8,roofColor:0x9a5846,sign:'KAFE'});
+  addCommunityBuilding(7,-49,{wallColor:0xc6d1d0,roofColor:0x4b718c,sign:'ATÖLYE'});
+  scene.userData.workplace={x:-42,z:-7.4};
+
   // Araç yollarının ve görüş alanının açık kalması için çevredeki büyük yeşil tepeler kaldırıldı.
 
   function addTree(x,z,s=1,variant=0){
@@ -70,13 +98,13 @@ export function createWorld(scene) {
     group.position.set(x,0,z); group.rotation.y=(x*13+z*7)%6; scene.add(group);
     colliders.push({type:'circle',x,z,radius:1.45*s});
   }
-  for(let i=0;i<112;i++){
+  for(let i=0;i<64;i++){
     const a=Math.random()*Math.PI*2,r=15+Math.random()*48,x=Math.cos(a)*r,z=Math.sin(a)*r;
     const roadDx=x-39,roadDz=z-37,roadAlong=roadDx*Math.sin(2.05)+roadDz*Math.cos(2.05),roadAcross=roadDx*Math.cos(2.05)-roadDz*Math.sin(2.05);
     if(Math.hypot(x-8,z+8)<9 || Math.hypot(x+18,z-10)<7 || Math.hypot(x+12,z+19)<7 || Math.hypot(x-22,z+17)<7 || Math.hypot(x-25,z-12)<7 || (Math.abs(roadAlong)<30&&Math.abs(roadAcross)<7.5)) continue;
     addTree(x,z,.72+Math.random()*.65,i%3===0?1:0);
   }
-  for(let i=0;i<42;i++){
+  for(let i=0;i<30;i++){
     const a=Math.random()*Math.PI*2,r=9+Math.random()*58;
     const rx=Math.cos(a)*r,rz=Math.sin(a)*r;
     const roadDx=rx-39,roadDz=rz-37,roadAlong=roadDx*Math.sin(2.05)+roadDz*Math.cos(2.05),roadAcross=roadDx*Math.cos(2.05)-roadDz*Math.sin(2.05);
