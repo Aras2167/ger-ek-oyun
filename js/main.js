@@ -338,6 +338,9 @@ function updateFamily(delta){
       const legs=actor.mesh.userData.walkLegs||[];
       if(legs[0])legs[0].rotation.x=Math.sin(phase)*.42;
       if(legs[1])legs[1].rotation.x=-Math.sin(phase)*.42;
+      const arms=actor.mesh.userData.walkArms||[];
+      if(arms[0])arms[0].rotation.x=-Math.sin(phase)*.32;
+      if(arms[1])arms[1].rotation.x=Math.sin(phase)*.32;
       actor.mesh.position.y=Math.abs(Math.sin(phase*2))*.035;
     }else{
       actor.waypointIndex=(actor.waypointIndex+1)%actor.waypoints.length;
@@ -363,6 +366,8 @@ function updateNeighbors(delta){
         moveActor(neighbor.mesh,neighbor.mesh.position.x+dx/distance*step,neighbor.mesh.position.z+dz/distance*step);
         neighbor.mesh.rotation.y=Math.atan2(dx,dz);neighbor.walkPhase+=delta*9;
         const legs=neighbor.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(neighbor.walkPhase)*.45;if(legs[1])legs[1].rotation.x=-Math.sin(neighbor.walkPhase)*.45;
+        const arms=neighbor.mesh.userData.walkArms||[];if(arms[0])arms[0].rotation.x=-Math.sin(neighbor.walkPhase)*.34;if(arms[1])arms[1].rotation.x=Math.sin(neighbor.walkPhase)*.34;
+        const arms=neighbor.mesh.userData.walkArms||[];if(arms[0])arms[0].rotation.x=-Math.sin(neighbor.walkPhase)*.34;if(arms[1])arms[1].rotation.x=Math.sin(neighbor.walkPhase)*.34;
         neighbor.mesh.position.y=Math.abs(Math.sin(neighbor.walkPhase*2))*.035;
       }else if(neighbor.waypointIndex<neighbor.route.length-1){neighbor.waypointIndex++;}
       else{
@@ -377,6 +382,7 @@ function updateNeighbors(delta){
           const step=Math.min(distance,neighbor.speed*delta);moveActor(neighbor.mesh,neighbor.mesh.position.x+dx/distance*step,neighbor.mesh.position.z+dz/distance*step);
           neighbor.mesh.rotation.y=Math.atan2(dx,dz);neighbor.walkPhase+=delta*8;
           const legs=neighbor.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(neighbor.walkPhase)*.4;if(legs[1])legs[1].rotation.x=-Math.sin(neighbor.walkPhase)*.4;
+          const arms=neighbor.mesh.userData.walkArms||[];if(arms[0])arms[0].rotation.x=-Math.sin(neighbor.walkPhase)*.3;if(arms[1])arms[1].rotation.x=Math.sin(neighbor.walkPhase)*.3;
         }else neighbor.shopIndex=(neighbor.shopIndex+1)%route.length;
       }
       if(neighbor.timer<=0){
@@ -410,6 +416,8 @@ function updateMarketCustomers(delta){
       moveActor(customer.mesh,customer.mesh.position.x+dx/distance*step,customer.mesh.position.z+dz/distance*step);
       customer.mesh.rotation.y=Math.atan2(dx,dz);
       customer.phase+=delta*8;
+      const legs=customer.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(customer.phase)*.4;if(legs[1])legs[1].rotation.x=-Math.sin(customer.phase)*.4;
+      const arms=customer.mesh.userData.walkArms||[];if(arms[0])arms[0].rotation.x=-Math.sin(customer.phase)*.3;if(arms[1])arms[1].rotation.x=Math.sin(customer.phase)*.3;
       customer.mesh.position.y=Math.abs(Math.sin(customer.phase))*.025;
     }else{
       customer.waypointIndex=(customer.waypointIndex+1)%customer.waypoints.length;
