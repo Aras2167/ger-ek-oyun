@@ -281,7 +281,8 @@ export function createWorld(scene) {
   const tillTop=new THREE.Mesh(new THREE.BoxGeometry(4.9,.15,2.1),material(0x4c3428));tillTop.position.set(shopX,1.28,shopZ-12.5);scene.add(tillTop);
   const tillScreen=new THREE.Mesh(new THREE.BoxGeometry(.8,.6,.12),material(0x263b43));tillScreen.position.set(shopX-1,1.65,shopZ-12.7);scene.add(tillScreen);
   const cashier=createHumanoid({shirtColor:0x3b7c9d,pantsColor:0x26384b,skinColor:0xe9b995,hairColor:0x302923,hairStyle:'short'});
-  cashier.position.set(shopX,0,shopZ-10.5);cashier.rotation.y=Math.PI;scene.add(cashier);
+  // Kasiyer tezgâhın müşteri tarafında değil, arka tarafında durur ve müşteriye bakar.
+  cashier.position.set(shopX,0,shopZ-14.55);cashier.rotation.y=0;scene.add(cashier);
   scene.userData.cashier=cashier;
 
   // Market müşterileri: rafların arasında dolaşan, farklı görünümlü üç müşteri.
@@ -305,7 +306,7 @@ export function createWorld(scene) {
   const marketEntry=localToWorld(0,5.3);
   // Çıkış noktası market kapısının önünde ve giriş tetik alanından uzakta tutulur.
   const marketExit=localToWorld(0,10.5);
-  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+13.5,entryX:marketEntry.x,entryZ:marketEntry.z,exitX:marketExit.x,exitZ:marketExit.z,cashierX:shopX,cashierZ:shopZ-10.5};
+  scene.userData.marketInterior={x:shopX,z:shopZ,doorX:shopX,doorZ:shopZ+13.5,entryX:marketEntry.x,entryZ:marketEntry.z,exitX:marketExit.x,exitZ:marketExit.z,cashierX:shopX,cashierZ:shopZ-14.0};
   colliders.push(
     {type:'rect',minX:shopX-21.3,maxX:shopX-20.7,minZ:shopZ-16,maxZ:shopZ+16},
     {type:'rect',minX:shopX+20.7,maxX:shopX+21.3,minZ:shopZ-16,maxZ:shopZ+16},
@@ -642,55 +643,117 @@ export function createWorld(scene) {
     line.position.set(39+side*3.05,.095,37);line.rotation.y=2.05;scene.add(line);
   }
   function addVehicle(kind,x,z,yaw,color){
-    const group=new THREE.Group(),paint=material(color,.48),windowMat=new THREE.MeshStandardMaterial({color:0x8fc5d5,metalness:.12,roughness:.2});
-    const part=(geo,mat,px,py,pz)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(px,py,pz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;};
+    const group=new THREE.Group();
+    const paint=new THREE.MeshStandardMaterial({color,metalness:.42,roughness:.3});
+    const trim=material(0x202a31,.42),rubber=material(0x171a1e,.9),rim=material(0xb9c4ca,.24);
+    const glass=new THREE.MeshStandardMaterial({color:0x75b9cc,metalness:.28,roughness:.16});
+    const darkGlass=new THREE.MeshStandardMaterial({color:0x193744,metalness:.3,roughness:.2});
+    const chrome=material(0xc5cbd0,.22),lamp=new THREE.MeshStandardMaterial({color:0xfff0bd,emissive:0x66502b,roughness:.2});
+    const tail=new THREE.MeshStandardMaterial({color:0xd32e26,emissive:0x4b0905,roughness:.25});
+    const black=material(0x111820,.65);
+    const part=(geo,mat,px,py,pz,rx=0,ry=0,rz=0)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(px,py,pz);mesh.rotation.set(rx,ry,rz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;};
+    const wheel=(xx,zz,r=.43,width=.25)=>{
+      const tire=part(new THREE.CylinderGeometry(r,r,width,32),rubber,xx,r+.04,zz,0,0,Math.PI/2);
+      const hub=part(new THREE.CylinderGeometry(r*.56,r*.56,width*1.04,28),rim,xx,r+.04,zz,0,0,Math.PI/2);
+      part(new THREE.CylinderGeometry(r*.24,r*.24,width*1.08,20),trim,xx,r+.04,zz,0,0,Math.PI/2);
+      for(let n=0;n<8;n++){const a=n*Math.PI/4;part(new THREE.SphereGeometry(.025,8,6),chrome,xx+(width*.56)*Math.cos(a),r+.04+(r*.38)*Math.sin(a),zz);}
+      return tire;
+    };
     if(kind==='car'){
-      part(new THREE.BoxGeometry(2.25,.72,4.25),paint,0,.88,0);
-      part(new THREE.BoxGeometry(1.78,.82,2.05),windowMat,0,1.58,-.18);
-      part(new THREE.BoxGeometry(.06,.48,1.42),windowMat,-.91,1.62,-.18);
-      part(new THREE.BoxGeometry(.06,.48,1.42),windowMat,.91,1.62,-.18);
-      part(new THREE.BoxGeometry(2.3,.16,1.05),paint,0,.52,1.55);
-      part(new THREE.BoxGeometry(2.3,.16,.85),paint,0,.52,-1.65);
-      part(new THREE.BoxGeometry(2.18,.2,.12),material(0x30363b),0,.62,-2.12);
-      part(new THREE.BoxGeometry(2.18,.2,.12),material(0x30363b),0,.62,2.12);
-      part(new THREE.BoxGeometry(.38,.16,.08),material(0xfff2c4),-.72,.98,-2.14);
-      part(new THREE.BoxGeometry(.38,.16,.08),material(0xfff2c4),.72,.98,-2.14);
-      part(new THREE.BoxGeometry(.38,.16,.08),material(0xb8322e),-.72,.98,2.14);
-      part(new THREE.BoxGeometry(.38,.16,.08),material(0xb8322e),.72,.98,2.14);
+      part(new THREE.BoxGeometry(2.3,.62,4.35),paint,0,.88,0);
+      part(new THREE.BoxGeometry(2.18,.22,3.7),trim,0,.55,0);
+      part(new THREE.BoxGeometry(2.12,.13,1.12),paint,0,1.18,1.48);
+      part(new THREE.BoxGeometry(2.12,.13,1.05),paint,0,1.15,-1.55);
+      part(new THREE.BoxGeometry(1.82,.78,2.12),paint,0,1.55,-.22);
+      part(new THREE.BoxGeometry(1.62,.62,.08),glass,0,1.57, .86,-.24);
+      part(new THREE.BoxGeometry(1.62,.6,.08),darkGlass,0,1.56,-1.3,.24);
       for(const side of [-1,1]){
-        part(new THREE.BoxGeometry(.08,.12,.18),paint,side*1.16,1.35,-.78);
-        part(new THREE.BoxGeometry(.08,.12,.18),windowMat,side*1.2,1.42,-.78);
+        part(new THREE.BoxGeometry(.075,.56,1.72),glass,side*.925,1.57,-.18);
+        part(new THREE.BoxGeometry(.1,.72,.1),trim,side*.96,1.55,-.2);
+        part(new THREE.BoxGeometry(.13,.12,.28),paint,side*1.18,1.34,.88);
+        part(new THREE.BoxGeometry(.12,.1,.22),darkGlass,side*1.22,1.39,.9);
+        part(new THREE.BoxGeometry(.08,.12,.18),trim,side*1.17,1.25,-.78);
+        part(new THREE.BoxGeometry(.12,.09,.2),chrome,side*1.19,1.28,-.78);
+        part(new THREE.BoxGeometry(.035,.42,1.45),trim,side*1.16,.93,-.2);
+        part(new THREE.BoxGeometry(.055,.045,.34),chrome,side*1.17,1.02,-.18);
       }
-      for(const zz of [-1.38,1.38])for(const xx of [-1.13,1.13]){
-        const wheel=part(new THREE.CylinderGeometry(.43,.43,.24,28),rubber,xx,.48,zz);wheel.rotation.z=Math.PI/2;
-        const hub=part(new THREE.CylinderGeometry(.2,.2,.255,24),rim,xx,.48,zz);hub.rotation.z=Math.PI/2;
-      }
-      for(const xx of [-.78,.78])part(new THREE.BoxGeometry(.34,.18,.06),material(0xfff0bd),xx,.92,2.14);
+      part(new THREE.BoxGeometry(2.22,.16,.16),trim,0,.64,2.17);
+      part(new THREE.BoxGeometry(2.22,.16,.16),trim,0,.64,-2.17);
+      part(new THREE.BoxGeometry(.42,.2,.08),lamp,-.72,1.02,2.2);
+      part(new THREE.BoxGeometry(.42,.2,.08),lamp,.72,1.02,2.2);
+      part(new THREE.BoxGeometry(.38,.18,.08),tail,-.72,1.02,-2.2);
+      part(new THREE.BoxGeometry(.38,.18,.08),tail,.72,1.02,-2.2);
+      part(new THREE.BoxGeometry(.7,.1,.04),chrome,0,.82,2.22);
+      part(new THREE.BoxGeometry(.8,.22,.08),trim,0,.86,-2.22);
+      part(new THREE.BoxGeometry(.72,.28,.035),darkGlass,0,1.64,2.16);
+      for(const zz of [-1.42,1.42])for(const xx of [-1.16,1.16])wheel(xx,zz,.43,.26);
+      // Tavan, kaput ve bagajda yumuşak hat hissi veren ek paneller.
+      part(new THREE.BoxGeometry(1.55,.07,1.65),paint,0,1.98,-.2);
+      part(new THREE.BoxGeometry(.16,.12,.5),chrome,-.42,.92,.35);
+      part(new THREE.BoxGeometry(.16,.12,.5),chrome,.42,.92,.35);
     }else if(kind==='bus'){
-      part(new THREE.BoxGeometry(2.9,2.85,9.2),paint,0,1.85,0);
-      part(new THREE.BoxGeometry(2.92,.28,9.25),material(0xe7e5d8),0,.62,0);
-      for(const zz of [-3.2,-1.6,0,1.6,3.2]){
-        part(new THREE.BoxGeometry(2.94,.9,.12),windowMat,0,2.45,zz);
-        part(new THREE.BoxGeometry(.06,.9,1.35),windowMat,-1.48,2.45,zz);
-        part(new THREE.BoxGeometry(.06,.9,1.35),windowMat,1.48,2.45,zz);
+      part(new THREE.BoxGeometry(3.02,2.72,9.25),paint,0,1.88,0);
+      part(new THREE.BoxGeometry(2.98,.28,9.18),material(0xe6e4d9),0,.62,0);
+      part(new THREE.BoxGeometry(2.9,.12,8.95),trim,0,.79,0);
+      // Ön ve arka camlar.
+      part(new THREE.BoxGeometry(2.62,1.02,.09),glass,0,2.45,4.64);
+      part(new THREE.BoxGeometry(2.62,.82,.09),darkGlass,0,2.43,-4.64);
+      // Geniş yan camlar ve aralarındaki gövde dikmeleri.
+      for(const side of [-1,1]){
+        for(const zz of [-3.35,-1.68,0,1.68,3.35]){
+          part(new THREE.BoxGeometry(.075,.92,1.48),glass,side*1.515,2.43,zz);
+          part(new THREE.BoxGeometry(.09,1.08,.09),trim,side*1.55,2.43,zz+.78);
+        }
+        part(new THREE.BoxGeometry(.1,.5,1.05),paint,side*1.55,1.25,2.75);
+        part(new THREE.BoxGeometry(.12,.16,.28),chrome,side*1.62,1.63,4.05);
+        part(new THREE.BoxGeometry(.1,.1,.1),trim,side*1.62,1.95,4.05);
       }
-      part(new THREE.BoxGeometry(2.55,.12,.12),material(0x30363b),0,.62,-4.62);
-      part(new THREE.BoxGeometry(2.55,.12,.12),material(0x30363b),0,.62,4.62);
-      for(const zz of [-3.1,3.1])for(const xx of [-1.48,1.48]){
-        const wheel=part(new THREE.CylinderGeometry(.52,.52,.28,28),rubber,xx,.58,zz);wheel.rotation.z=Math.PI/2;
+      // Yolcu kapısı ve ön panel detayları.
+      part(new THREE.BoxGeometry(.055,1.82,.92),trim,1.54,1.65,2.05);
+      part(new THREE.BoxGeometry(.06,1.2,.78),glass,1.58,2.12,2.05);
+      part(new THREE.BoxGeometry(.06,.08,.78),chrome,1.62,1.52,2.05);
+      part(new THREE.BoxGeometry(2.45,.18,.12),trim,0,.62,4.68);
+      part(new THREE.BoxGeometry(2.45,.18,.12),trim,0,.62,-4.68);
+      part(new THREE.BoxGeometry(.46,.24,.08),lamp,-.92,1.05,4.7);
+      part(new THREE.BoxGeometry(.46,.24,.08),lamp,.92,1.05,4.7);
+      part(new THREE.BoxGeometry(.42,.2,.08),tail,-.95,1.02,-4.7);
+      part(new THREE.BoxGeometry(.42,.2,.08),tail,.95,1.02,-4.7);
+      part(new THREE.BoxGeometry(.8,.32,.06),darkGlass,0,1.02,4.72);
+      part(new THREE.BoxGeometry(1.15,.28,.08),trim,0,2.95,4.66);
+      part(new THREE.BoxGeometry(.7,.18,.07),material(0xf1f0e8),0,2.96,4.72);
+      for(const zz of [-3.15,3.15])for(const xx of [-1.53,1.53])wheel(xx,zz,.55,.3);
+      // İç koltuk sıraları camlardan seçilsin.
+      for(const zz of [-2.7,-1.35,0,1.35,2.7]){
+        for(const xx of [-.72,.72]){
+          part(new THREE.BoxGeometry(.52,.52,.48),material(0x344e67),xx,1.25,zz);
+          part(new THREE.BoxGeometry(.52,.48,.12),material(0x263d52),xx,1.72,zz-.16);
+        }
       }
-      part(new THREE.BoxGeometry(.08,1.65,.8),material(0x333b43),1.5,1.75,1.7);
     }else{
-      const wheelFront=part(new THREE.CylinderGeometry(.43,.43,.18,28),rubber,0,.48,-1.05);wheelFront.rotation.z=Math.PI/2;
-      const wheelBack=part(new THREE.CylinderGeometry(.43,.43,.18,16),rubber,0,.48,.95);wheelBack.rotation.z=Math.PI/2;
-      part(new THREE.BoxGeometry(.38,.48,1.25),paint,0,.95,0);
-      part(new THREE.BoxGeometry(.52,.2,.65),material(0x292d34),0,1.27,.35);
-      part(new THREE.BoxGeometry(.1,.7,.1),rim,0,1.35,-.9);
-      part(new THREE.BoxGeometry(1.05,.09,.1),rim,0,1.7,-.95);
-      part(new THREE.SphereGeometry(.16,10,8),material(0xffe9a8),0,1.1,-.68);
+      // Motosiklet: iki teker, çamurluklar, depo, sele, egzoz ve gidon.
+      wheel(0,-1.05,.42,.18);wheel(0,1.02,.42,.18);
+      part(new THREE.BoxGeometry(.58,.12,1.35),paint,0,.82,0);
+      part(new THREE.SphereGeometry(.38,20,14),paint,0,1.12,-.12);
+      part(new THREE.BoxGeometry(.55,.22,.72),black,0,1.28,.42);
+      part(new THREE.BoxGeometry(.48,.13,.78),material(0x292d34),0,1.38,.56);
+      part(new THREE.CylinderGeometry(.075,.09,.78,12),chrome,-.28,.57,.52,0,0,Math.PI/2);
+      part(new THREE.CylinderGeometry(.075,.09,.78,12),chrome,.28,.57,.52,0,0,Math.PI/2);
+      part(new THREE.BoxGeometry(.12,.7,.12),chrome,-.12,.88,-.83,.18);
+      part(new THREE.BoxGeometry(.12,.7,.12),chrome,.12,.88,-.83,.18);
+      part(new THREE.BoxGeometry(.12,.12,.92),trim,0,1.65,-.9);
+      part(new THREE.BoxGeometry(.18,.12,.16),chrome,-.52,1.65,-.9);
+      part(new THREE.BoxGeometry(.18,.12,.16),chrome,.52,1.65,-.9);
+      part(new THREE.SphereGeometry(.18,14,10),lamp,0,1.28,-.98);
+      part(new THREE.BoxGeometry(.32,.12,.08),tail,0,1.02,1.02);
+      part(new THREE.BoxGeometry(.18,.16,.28),paint,0,.82,-.88);
+      part(new THREE.BoxGeometry(.16,.1,.48),chrome,.32,.55,.28);
+      part(new THREE.BoxGeometry(.16,.1,.48),chrome,-.32,.55,.28);
+      part(new THREE.CylinderGeometry(.045,.045,.42,10),trim,-.48,1.12,-.85,0,0,.22);
+      part(new THREE.CylinderGeometry(.045,.045,.42,10),trim,.48,1.12,-.85,0,0,-.22);
+      part(new THREE.CircleGeometry(.11,16),glass,0,1.28,-1.17);
     }
     group.position.set(x,0,z);group.rotation.y=yaw;scene.add(group);
-    colliders.push({type:'orientedRect',x,z,width:kind==='bus'?3.2:(kind==='car'?2.55:1.1),depth:kind==='bus'?9.6:(kind==='car'?4.6:2.8),yaw});
+    colliders.push({type:'orientedRect',x,z,width:kind==='bus'?3.35:(kind==='car'?2.75:1.25),depth:kind==='bus'?9.7:(kind==='car'?4.8:2.9),yaw});
     return group;
   }
   addVehicle('bus',23,45,2.05,0xe4bd45);
