@@ -243,6 +243,35 @@ export function createWorld(scene) {
   const cashierHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),material(0xe9b995));cashierHead.position.y=2;cashier.add(cashierHead);
   cashier.position.set(shopX,0,shopZ-10.5);cashier.rotation.y=Math.PI;scene.add(cashier);
   scene.userData.cashier=cashier;
+
+  // Market müşterileri: rafların arasında dolaşan, farklı görünümlü üç müşteri.
+  const marketCustomers=[];
+  const createCustomer=(id,shirtColor,hairColor,start,waypoints,speed)=>{
+    const customer=new THREE.Group();
+    const shirt=material(shirtColor),pants=material(0x34465b),skin=material(0xe7b995),hair=material(hairColor);
+    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.72,4,8),shirt);
+    body.position.y=1.02;body.castShadow=true;customer.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),skin);
+    head.position.y=1.78;head.castShadow=true;customer.add(head);
+    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8,0,Math.PI*2,0,Math.PI*.55),hair);
+    hairCap.position.set(0,1.88,0);customer.add(hairCap);
+    for(const side of [-1,1]){
+      const leg=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.55,8),pants);
+      leg.position.set(side*.14,.34,0);leg.castShadow=true;customer.add(leg);
+    }
+    const basket=new THREE.Group();
+    const basketBody=new THREE.Mesh(new THREE.BoxGeometry(.42,.28,.34),material(0xb98248));
+    basketBody.position.y=.55;basket.add(basketBody);
+    const handle=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,6,12,Math.PI),material(0x68432d));
+    handle.rotation.z=Math.PI;handle.position.y=.72;basket.add(handle);
+    basket.position.set(.42,.0,.12);customer.add(basket);
+    customer.position.set(start[0],0,start[1]);scene.add(customer);
+    marketCustomers.push({id,mesh:customer,waypoints,speed,waypointIndex:0,phase:Math.random()*6});
+  };
+  createCustomer('shopper1',0x477fa8,0x49352b,[595,496],[[595,496],[595,503],[596,507],[595,501]],.72);
+  createCustomer('shopper2',0x9a6548,0x252525,[605,504],[[605,504],[605,497],[604,493],[605,500]],.62);
+  createCustomer('shopper3',0x6c9256,0x6b4934,[600,507],[[600,507],[602,505],[602,499],[600,502]],.55);
+  scene.userData.marketCustomers=marketCustomers;
   const shopLight=new THREE.PointLight(0xffe2b0,190,55,2);shopLight.position.set(shopX,6,shopZ);scene.add(shopLight);
   const shopLamp=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),material(0xffe6b3));shopLamp.position.set(shopX,6.65,shopZ);scene.add(shopLamp);
   scene.userData.marketItems=marketItems;
