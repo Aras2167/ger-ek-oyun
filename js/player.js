@@ -61,7 +61,9 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groun
         if(obstacle.type==='circle'){
           const dx=x-obstacle.x,dz=z-obstacle.z;
           const min=radius+obstacle.radius;
-          if(dx*dx+dz*dz<min*min)return true;
+          const candidateDistance=Math.hypot(dx,dz);
+          const currentDistance=Math.hypot(player.position.x-obstacle.x,player.position.z-obstacle.z);
+          if(candidateDistance<min && !(currentDistance<min && candidateDistance>currentDistance+.001))return true;
         }else if(obstacle.type==='rect'){
           const nearX=Math.max(obstacle.minX,Math.min(x,obstacle.maxX));
           const nearZ=Math.max(obstacle.minZ,Math.min(z,obstacle.maxZ));
