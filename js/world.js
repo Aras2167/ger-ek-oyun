@@ -51,7 +51,7 @@ export function createWorld(scene) {
     const rock=new THREE.Mesh(new THREE.SphereGeometry(.58+Math.random()*.45,20,14),stone);
     rock.position.set(rx,.05,rz); rock.rotation.set(Math.random(),Math.random(),Math.random());
     rock.scale.set(.85+Math.random()*.5,.48+Math.random()*.35,.85+Math.random()*.5); rock.castShadow=true; scene.add(rock);
-    colliders.push({type:'circle',x:rx,z:rz,radius:.55});
+    colliders.push({type:'circle',x:rx,z:rz,radius:.18,jumpable:true,height:.72});
   }
 
 
