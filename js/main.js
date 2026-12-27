@@ -1,6 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=39';
-import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=16';
+import { createWorld } from './world.js?v=40';
+import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=17';
 import { createControls } from './controls.js?v=10';
 import { updateCamera } from './camera.js?v=8';
 
@@ -10,7 +10,7 @@ scene.fog=new THREE.Fog(0x91d7f5,65,155);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -23,7 +23,7 @@ const sunlight=new THREE.DirectionalLight(0xfff1d2,2.7);
 sunlight.position.set(-35,55,28);sunlight.castShadow=true;
 sunlight.shadow.mapSize.set(innerWidth<700?2048:4096,innerWidth<700?2048:4096);
 sunlight.shadow.camera.left=-75;sunlight.shadow.camera.right=75;
-sunlight.shadow.camera.top=75;sunlight.shadow.camera.bottom=-75;sunlight.shadow.bias=-.00025;scene.add(sunlight);
+sunlight.shadow.camera.top=75;sunlight.shadow.camera.bottom=-75;sunlight.shadow.bias=-.00025;sunlight.shadow.normalBias=.025;scene.add(sunlight);
 
 const worldColliders=createWorld(scene);
 const marketItems=scene.userData.marketItems||[];
