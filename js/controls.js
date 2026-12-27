@@ -1,7 +1,7 @@
 export function createControls(renderer, playerState) {
   const keys={};
   let joyX=0,joyY=0,running=false,draggingCamera=false,lastX=0,lastY=0;
-  let cameraYaw=0,cameraPitch=.18,cameraDistance=9.5,interactRequested=false,firstPerson=false;
+  let cameraYaw=0,cameraPitch=.18,cameraDistance=9.5,interactRequested=false,firstPerson=false,crouchTouch=false;
   const activeTouchPoints=new Map();
   let pinchDistance=null;
   addEventListener('keydown',e=>{
@@ -29,6 +29,9 @@ export function createControls(renderer, playerState) {
     }
   }
   viewButton.addEventListener('click',()=>{firstPerson=!firstPerson;updateViewMode();});
+  const crouchButton=document.getElementById('crouch');
+  crouchButton.addEventListener('pointerdown',e=>{e.preventDefault();crouchTouch=true;crouchButton.setPointerCapture(e.pointerId);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>crouchButton.addEventListener(type,()=>crouchTouch=false));
   const runButton=document.getElementById('run');
   runButton.addEventListener('pointerdown',e=>{e.preventDefault();running=true;});
   ['pointerup','pointerleave','pointercancel'].forEach(type=>runButton.addEventListener(type,()=>running=false));
@@ -59,7 +62,7 @@ export function createControls(renderer, playerState) {
   // prevent the game surface from receiving camera drag movements.
   let cameraPointerId=null;
   function isControlElement(target){
-    return !!(target && target.closest && target.closest('#joy,#run,#jump,#interact,#viewMode'));
+    return !!(target && target.closest && target.closest('#joy,#run,#jump,#crouch,#interact,#viewMode'));
   }
   function beginCameraDrag(e){
     const touch=e.pointerType==='touch';
@@ -144,7 +147,8 @@ export function createControls(renderer, playerState) {
       return {
         x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX,
         forward:(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyY,
-        running:running||!!keys.shift
+        running:running||!!keys.shift,
+        crouching:crouchTouch||!!keys.control
       };
     }
   };
