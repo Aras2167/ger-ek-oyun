@@ -632,7 +632,7 @@ export function createWorld(scene) {
   for(const x of [-1.5,1.5]){
     const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,2.6,.12),stopPost);leg.position.set(x,1.3,0);stop.add(leg);
   }
-  const roofMesh=new THREE.Mesh(new THREE.BoxGeometry(3.4,.18,1.5),stopRoof);roofMesh.position.y=2.65;stop.add(roofMesh);
+  const stopRoofMesh=new THREE.Mesh(new THREE.BoxGeometry(3.4,.18,1.5),stopRoof);stopRoofMesh.position.y=2.65;stop.add(stopRoofMesh);
   const bench=new THREE.Mesh(new THREE.BoxGeometry(2.4,.16,.48),darkWood);bench.position.set(0,.55,.35);stop.add(bench);
   const back=new THREE.Mesh(new THREE.BoxGeometry(2.4,.8,.12),darkWood);back.position.set(0,1,.58);stop.add(back);
   stop.position.set(17,0,49);stop.rotation.y=2.05;scene.add(stop);
