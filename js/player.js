@@ -6,17 +6,17 @@ export function createPlayer(scene) {
   const pants = new THREE.MeshStandardMaterial({color:0x27334b});
   const skin = new THREE.MeshStandardMaterial({color:0xf0c49b});
   const shoe = new THREE.MeshStandardMaterial({color:0x292b32});
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),shirt);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,8,20),shirt);
   body.position.y=1.15; body.castShadow=true; player.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),skin);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.38,24,18),skin);
   head.position.y=2.05; head.castShadow=true; player.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(.39,10,7,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x493329}));
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(.39,24,16,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x493329}));
   hair.position.y=2.18; hair.castShadow=true; player.add(hair);
   const legs=[],feet=[];
   for(const x of [-.22,.22]){
-    const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.65,.25),pants);
+    const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.42,5,12),pants);
     leg.position.set(x,.42,0); leg.castShadow=true; player.add(leg); legs.push(leg);
-    const foot=new THREE.Mesh(new THREE.BoxGeometry(.24,.16,.38),shoe);
+    const foot=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),shoe);
     foot.position.set(x,.12,.08); foot.castShadow=true; player.add(foot); feet.push(foot);
   }
   player.position.set(0,.56,0);
