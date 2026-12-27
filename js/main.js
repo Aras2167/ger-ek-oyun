@@ -309,6 +309,18 @@ function openTv(){
 }
 
 interactionButton.addEventListener('pointerdown',e=>{e.preventDefault();interact();});
+function actorCanMoveTo(mesh,x,z){
+  const player=playerState.player.position;
+  const minDistance=.86;
+  const current=Math.hypot(mesh.position.x-player.x,mesh.position.z-player.z);
+  const next=Math.hypot(x-player.x,z-player.z);
+  if(next<minDistance && !(current<minDistance && next>current+.001))return false;
+  return true;
+}
+function moveActor(mesh,x,z){
+  if(actorCanMoveTo(mesh,x,z)){mesh.position.x=x;mesh.position.z=z;return true;}
+  return false;
+}
 const clock=new THREE.Clock();
 const familyClocks=new Map();
 function updateFamily(delta){
@@ -319,8 +331,7 @@ function updateFamily(delta){
     const distance=Math.hypot(dx,dz);
     if(distance>.08){
       const step=Math.min(distance,actor.speed*delta);
-      actor.mesh.position.x+=dx/distance*step;
-      actor.mesh.position.z+=dz/distance*step;
+      moveActor(actor.mesh,actor.mesh.position.x+dx/distance*step,actor.mesh.position.z+dz/distance*step);
       actor.mesh.rotation.y=Math.atan2(dx,dz);
       const phase=(familyClocks.get(actor.id)||0)+delta*9;
       familyClocks.set(actor.id,phase);
@@ -349,7 +360,7 @@ function updateNeighbors(delta){
       const dx=target[0]-neighbor.mesh.position.x,dz=target[1]-neighbor.mesh.position.z,distance=Math.hypot(dx,dz);
       if(distance>.12){
         const step=Math.min(distance,neighbor.speed*delta);
-        neighbor.mesh.position.x+=dx/distance*step;neighbor.mesh.position.z+=dz/distance*step;
+        moveActor(neighbor.mesh,neighbor.mesh.position.x+dx/distance*step,neighbor.mesh.position.z+dz/distance*step);
         neighbor.mesh.rotation.y=Math.atan2(dx,dz);neighbor.walkPhase+=delta*9;
         const legs=neighbor.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(neighbor.walkPhase)*.45;if(legs[1])legs[1].rotation.x=-Math.sin(neighbor.walkPhase)*.45;
         neighbor.mesh.position.y=Math.abs(Math.sin(neighbor.walkPhase*2))*.035;
@@ -363,7 +374,7 @@ function updateNeighbors(delta){
       if(target){
         const dx=target[0]-neighbor.mesh.position.x,dz=target[1]-neighbor.mesh.position.z,distance=Math.hypot(dx,dz);
         if(distance>.12){
-          const step=Math.min(distance,neighbor.speed*delta);neighbor.mesh.position.x+=dx/distance*step;neighbor.mesh.position.z+=dz/distance*step;
+          const step=Math.min(distance,neighbor.speed*delta);moveActor(neighbor.mesh,neighbor.mesh.position.x+dx/distance*step,neighbor.mesh.position.z+dz/distance*step);
           neighbor.mesh.rotation.y=Math.atan2(dx,dz);neighbor.walkPhase+=delta*8;
           const legs=neighbor.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(neighbor.walkPhase)*.4;if(legs[1])legs[1].rotation.x=-Math.sin(neighbor.walkPhase)*.4;
         }else neighbor.shopIndex=(neighbor.shopIndex+1)%route.length;
@@ -376,7 +387,7 @@ function updateNeighbors(delta){
       const target=neighbor.route[neighbor.waypointIndex];
       const dx=target[0]-neighbor.mesh.position.x,dz=target[1]-neighbor.mesh.position.z,distance=Math.hypot(dx,dz);
       if(distance>.12){
-        const step=Math.min(distance,neighbor.speed*delta);neighbor.mesh.position.x+=dx/distance*step;neighbor.mesh.position.z+=dz/distance*step;
+        const step=Math.min(distance,neighbor.speed*delta);moveActor(neighbor.mesh,neighbor.mesh.position.x+dx/distance*step,neighbor.mesh.position.z+dz/distance*step);
         neighbor.mesh.rotation.y=Math.atan2(dx,dz);neighbor.walkPhase+=delta*9;
         const legs=neighbor.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(neighbor.walkPhase)*.45;if(legs[1])legs[1].rotation.x=-Math.sin(neighbor.walkPhase)*.45;
       }else if(neighbor.waypointIndex>0){neighbor.waypointIndex--;}
@@ -396,8 +407,7 @@ function updateMarketCustomers(delta){
     const distance=Math.hypot(dx,dz);
     if(distance>.08){
       const step=Math.min(distance,customer.speed*delta);
-      customer.mesh.position.x+=dx/distance*step;
-      customer.mesh.position.z+=dz/distance*step;
+      moveActor(customer.mesh,customer.mesh.position.x+dx/distance*step,customer.mesh.position.z+dz/distance*step);
       customer.mesh.rotation.y=Math.atan2(dx,dz);
       customer.phase+=delta*8;
       customer.mesh.position.y=Math.abs(Math.sin(customer.phase))*.025;
