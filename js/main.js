@@ -205,7 +205,7 @@ function interact(){
     playerState.player.position.set(500,0,510);
     insideHouse=true;
   }else if(mode==='homeExit'){
-    playerState.player.position.set(8,.5,-3.1);
+    playerState.player.position.set(8,0,-3.1);
     insideHouse=false;
   }else if(mode==='neighbor'&&targetItem){
     const neighborName=targetItem.id==='neighborA'?'Ayşe':targetItem.id==='neighborB'?'Mehmet':'Zeynep';
@@ -215,7 +215,7 @@ function interact(){
     playerState.player.position.set(marketInterior.doorX,0,marketInterior.doorZ-2.8);
     insideMarket=true;
   }else if(mode==='marketExit'){
-    playerState.player.position.set(marketInterior.exitX,.5,marketInterior.exitZ);
+    playerState.player.position.set(marketInterior.exitX,0,marketInterior.exitZ);
     insideMarket=false;
   }else if(mode==='dad'){
     showDialogue('Baba: Markete mi gidiyorsun? İhtiyacımız olanları alırken bütçeyi de kontrol et.',[
@@ -449,7 +449,7 @@ function animate(){
     actorColliders.push({type:'circle',x:cashier.position.x,z:cashier.position.z,radius:.44});
   }
   const movement=playerState.seated?{x:0,forward:0,running:false}:controls.getMovement();
-  updatePlayer(playerState,movement,controls.getCamera().yaw,delta,worldColliders.concat(actorColliders),insideHouse||insideMarket?0:.5);
+  updatePlayer(playerState,movement,controls.getCamera().yaw,delta,worldColliders.concat(actorColliders),0);
   if(insideHouse)updateFamily(delta);
   if(insideMarket)updateMarketCustomers(delta);
   updateNeighbors(delta);
