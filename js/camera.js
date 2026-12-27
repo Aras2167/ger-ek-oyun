@@ -5,7 +5,7 @@ export function updateCamera(camera, player, controls, delta) {
   const smooth=1-Math.pow(.001,delta);
   player.visible=!firstPerson;
   if(firstPerson){
-    const eye=new THREE.Vector3(player.position.x,player.position.y+1.62,player.position.z);
+    const eye=new THREE.Vector3(player.position.x,player.position.y+(player.scale.y<.8?1.08:1.62),player.position.z);
     const direction=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
     camera.position.lerp(eye,smooth);
     camera.lookAt(eye.clone().add(direction.multiplyScalar(12)));
