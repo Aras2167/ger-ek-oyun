@@ -46,7 +46,7 @@ export function setPlayerSeated(state,seated){
 export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groundY=0) {
   const {player,legs}=state;
   state.crouching=!!input.crouching;
-  player.scale.y=state.crouching?.68:1;
+  player.scale.y=state.crouching ? .68 : 1;
   const length=Math.hypot(input.x,input.forward);
   let moveX=0,moveZ=0;
   if(length>.05){
@@ -99,7 +99,7 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groun
   }
   // Ana adanın sınırı yalnızca ana ada bölgesinde uygulanır; uzak ev alanı serbesttir.
   const distance=Math.hypot(player.position.x,player.position.z);
-  if(distance<100 && distance>49){player.position.x*=49/distance;player.position.z*=49/distance;}
+  if(distance<100 && distance>68){player.position.x*=68/distance;player.position.z*=68/distance;}
   state.velocityY-=20*delta;
   player.position.y+=state.velocityY*delta;
   if(player.position.y<=groundY){player.position.y=groundY;state.velocityY=0;state.onGround=true;}
