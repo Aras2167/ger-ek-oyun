@@ -32,7 +32,7 @@ export function setPlayerSeated(state,seated){
   const {body,head,hair,legs,feet,arms}=state;
   if(seated){
     body.position.y=.96;body.rotation.x=0;
-    arms?.forEach((arm,i)=>{arm.position.y=1.02;arm.rotation.z=i===0?-.35:.35;});
+    arms?.forEach((arm,i)=>{arm.position.y=1.02;arm.rotation.z=i===0 ? -.35 : .35;});
     head.position.y=1.73;hair.position.y=1.86;
     legs[0].position.set(-.22,.55,.28);legs[1].position.set(.22,.55,.28);
     legs.forEach(leg=>leg.rotation.x=-Math.PI/2);
@@ -40,7 +40,7 @@ export function setPlayerSeated(state,seated){
     feet.forEach(foot=>foot.rotation.x=-Math.PI/2);
   }else{
     body.position.set(0,1.15,0);body.rotation.set(0,0,0);
-    arms?.forEach((arm,i)=>{arm.position.set(i===0?-.57:.57,1.18,0);arm.rotation.set(0,0,i===0?.12:-.12);});
+    arms?.forEach((arm,i)=>{arm.position.set(i===0?-.57:.57,1.18,0);arm.rotation.set(0,0,i===0 ? .12 : -.12);});
     head.position.set(0,2.05,0);hair.position.set(0,2.18,0);
     legs[0].position.set(-.22,.42,0);legs[1].position.set(.22,.42,0);
     legs.forEach(leg=>leg.rotation.set(0,0,0));
