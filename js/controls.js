@@ -16,7 +16,19 @@ export function createControls(renderer, playerState) {
   document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
   const viewButton=document.getElementById('viewMode');
   viewButton.textContent='3. KİŞİ';
-  viewButton.addEventListener('click',()=>{firstPerson=!firstPerson;viewButton.textContent=firstPerson?'1. KİŞİ':'3. KİŞİ';});
+  const crosshair=document.getElementById('crosshair');
+  function updateViewMode(){
+    viewButton.textContent=firstPerson?'1. KİŞİ':'3. KİŞİ';
+    crosshair.hidden=!(firstPerson&&window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    if(firstPerson&&window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+      if(document.pointerLockElement!==renderer.domElement){
+        try{const lock=renderer.domElement.requestPointerLock();if(lock&&lock.catch)lock.catch(()=>{});}catch{}
+      }
+    }else if(document.pointerLockElement===renderer.domElement){
+      document.exitPointerLock();
+    }
+  }
+  viewButton.addEventListener('click',()=>{firstPerson=!firstPerson;updateViewMode();});
   const runButton=document.getElementById('run');
   runButton.addEventListener('pointerdown',e=>{e.preventDefault();running=true;});
   ['pointerup','pointerleave','pointercancel'].forEach(type=>runButton.addEventListener(type,()=>running=false));
@@ -69,10 +81,18 @@ export function createControls(renderer, playerState) {
     lastX=e.clientX;
     lastY=e.clientY;
   }
+  canvas.addEventListener('click',()=>{
+    if(firstPerson&&window.matchMedia('(hover: hover) and (pointer: fine)').matches&&document.pointerLockElement!==canvas){
+      try{const lock=canvas.requestPointerLock();if(lock&&lock.catch)lock.catch(()=>{});}catch{}
+    }
+  });
+  document.addEventListener('pointerlockchange',()=>{
+    if(document.pointerLockElement===canvas)crosshair.hidden=!firstPerson;
+    else crosshair.hidden=!(firstPerson&&window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  });
   function moveCameraDrag(e){
-    // First-person desktop look: move the mouse over the game to look around,
-    // without holding a mouse button. Third-person keeps right-button dragging.
-    if(firstPerson&&e.pointerType==='mouse'&&canvas.matches(':hover')&&!isControlElement(e.target)){
+    // Pointer lock keeps the cursor fixed at screen center while mouse deltas rotate the view.
+    if(firstPerson&&e.pointerType==='mouse'&&document.pointerLockElement===canvas){
       const dx=e.movementX||0,dy=e.movementY||0;
       if(dx||dy){
         cameraYaw-=dx*.012;
