@@ -436,7 +436,7 @@ export function createWorld(scene) {
     const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),material(0xffe2a6));bulb.position.set(data.x+4,2.6,data.z+2);scene.add(bulb);
 
     const hairStyles=['long','parted','curly'];
-    const person=createHumanoid({shirtColor:data.shirt,pantsColor:[0x34465b,0x51463e,0x354d3d][index],skinColor:[0xe9b995,0xd9a47f,0xf0c49b][index],hairColor:data.hair,hairStyle:hairStyles[index],scale:1.12});
+    const person=createHumanoid({shirtColor:data.shirt,pantsColor:[0x34465b,0x51463e,0x354d3d][index],skinColor:[0xe9b995,0xd9a47f,0xf0c49b][index],hairColor:data.hair,hairStyle:hairStyles[index],scale:1.28});
     const shoppingBag=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.28),material(0xd6b87a));shoppingBag.position.set(.42,.72,.12);person.add(shoppingBag);
     person.position.set(data.x,0,data.z+4.8);scene.add(person);
     const route=[[data.x,data.z+4.8],[data.x*.55-3,data.z*.35+7],[ -9,11],[-13.4,7]];
@@ -685,7 +685,7 @@ export function createWorld(scene) {
       part(new THREE.BoxGeometry(.38,.18,.08),tail,.72,1.02,-2.2);
       part(new THREE.BoxGeometry(.7,.1,.04),chrome,0,.82,2.22);
       part(new THREE.BoxGeometry(.8,.22,.08),trim,0,.86,-2.22);
-      part(new THREE.BoxGeometry(.72,.28,.035),darkGlass,0,1.64,2.16);
+      // Ön tampon ve farlar dışında kaputun üzerinde çıkıntı yapan plaka kaldırıldı; tüm parçalar gövdeye bağlı kalır.
       for(const zz of [-1.42,1.42])for(const xx of [-1.16,1.16])wheel(xx,zz,.43,.26);
       // Tavan, kaput ve bagajda yumuşak hat hissi veren ek paneller.
       part(new THREE.BoxGeometry(1.55,.07,1.65),paint,0,1.98,-.2);
@@ -749,11 +749,11 @@ export function createWorld(scene) {
         part(new THREE.BoxGeometry(.12,.1,.48),trim,side*.39,.48,.28);
       }
       // Gidon ve iki ayna, ön maşanın hemen üstünde.
-      part(new THREE.BoxGeometry(.82,.075,.09),chrome,0,1.38,-.82);
-      part(new THREE.CylinderGeometry(.035,.04,.28,10),trim,-.39,1.53,-.82);
-      part(new THREE.CylinderGeometry(.035,.04,.28,10),trim,.39,1.53,-.82);
-      part(new THREE.SphereGeometry(.105,14,10),darkGlass,-.39,1.69,-.82);
-      part(new THREE.SphereGeometry(.105,14,10),darkGlass,.39,1.69,-.82);
+      part(new THREE.CylinderGeometry(.035,.035,.72,12),chrome,0,1.39,-.82,0,0,Math.PI/2);
+      part(new THREE.CylinderGeometry(.022,.028,.22,10),chrome,-.29,1.52,-.82,0,0,-.18);
+      part(new THREE.CylinderGeometry(.022,.028,.22,10),chrome,.29,1.52,-.82,0,0,.18);
+      part(new THREE.BoxGeometry(.16,.1,.055),darkGlass,-.29,1.64,-.82);
+      part(new THREE.BoxGeometry(.16,.1,.055),darkGlass,.29,1.64,-.82);
       // Far ve stop lambası gövdeye bitişik.
       part(new THREE.SphereGeometry(.16,18,12),lamp,0,1.12,-1.02);
       part(new THREE.BoxGeometry(.3,.13,.08),tail,0,1.02,1.18);
