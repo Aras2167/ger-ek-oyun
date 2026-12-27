@@ -399,7 +399,8 @@ export function createWorld(scene) {
       {type:'rect',minX:data.x-3.8,maxX:data.x-3.2,minZ:data.z-2.8,maxZ:data.z+2.8},
       {type:'rect',minX:data.x+3.2,maxX:data.x+3.8,minZ:data.z-2.8,maxZ:data.z+2.8},
       {type:'rect',minX:data.x-3.8,maxX:data.x-1.25,minZ:data.z+2.8,maxZ:data.z+3.35},
-      {type:'rect',minX:data.x+1.25,maxX:data.x+3.8,minZ:data.z+2.8,maxZ:data.z+3.35}
+      {type:'rect',minX:data.x+1.25,maxX:data.x+3.8,minZ:data.z+2.8,maxZ:data.z+3.35},
+      {type:'rect',minX:data.x-1.25,maxX:data.x+1.25,minZ:data.z+2.8,maxZ:data.z+3.35}
     );
     // Bahçe lambası ve evin sıcak ışığı.
     const lamp=new THREE.PointLight(0xffd49a,10,9,2);lamp.position.set(data.x+4,3,data.z+2);scene.add(lamp);
