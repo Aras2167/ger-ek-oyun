@@ -13,13 +13,13 @@ export function createWorld(scene) {
 
   const sea = new THREE.Mesh(new THREE.CircleGeometry(230,64), new THREE.MeshStandardMaterial({color:0x45a9c2,roughness:.35}));
   sea.rotation.x = -Math.PI/2; sea.position.y = -5.25; scene.add(sea);
-  const island = new THREE.Mesh(new THREE.CylinderGeometry(54,59,6,16),grass);
+  const island = new THREE.Mesh(new THREE.CylinderGeometry(73,78,6,20),grass);
   island.position.y=-2.5; island.receiveShadow=true; scene.add(island);
-  const beach = new THREE.Mesh(new THREE.CylinderGeometry(56,60,1.5,16),sand);
+  const beach = new THREE.Mesh(new THREE.CylinderGeometry(75,79,1.5,20),sand);
   beach.position.y=-4.1; beach.receiveShadow=true; scene.add(beach);
 
-  for(let i=0;i<13;i++){
-    const a=i/13*Math.PI*2, r=35+(i%3)*4;
+  for(let i=0;i<17;i++){
+    const a=i/13*Math.PI*2, r=38+(i%4)*5;
     const hill=new THREE.Mesh(new THREE.IcosahedronGeometry(7+(i%4)*1.5,1),i%2?grassLight:grass);
     hill.scale.set(1.35,.55,1.05); hill.position.set(Math.cos(a)*r,1,Math.sin(a)*r);
     hill.castShadow=true; hill.receiveShadow=true; scene.add(hill);
@@ -38,13 +38,13 @@ export function createWorld(scene) {
     group.position.set(x,0,z); group.rotation.y=(x*13+z*7)%6; scene.add(group);
     colliders.push({type:'circle',x,z,radius:1.45*s});
   }
-  for(let i=0;i<78;i++){
-    const a=Math.random()*Math.PI*2,r=15+Math.random()*33,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  for(let i=0;i<112;i++){
+    const a=Math.random()*Math.PI*2,r=15+Math.random()*48,x=Math.cos(a)*r,z=Math.sin(a)*r;
     if(Math.hypot(x-8,z+8)<9 || Math.hypot(x+18,z-10)<7 || Math.hypot(x+12,z+19)<7 || Math.hypot(x-22,z+17)<7 || Math.hypot(x-25,z-12)<7) continue;
     addTree(x,z,.72+Math.random()*.65,i%3===0?1:0);
   }
-  for(let i=0;i<28;i++){
-    const a=Math.random()*Math.PI*2,r=9+Math.random()*42;
+  for(let i=0;i<42;i++){
+    const a=Math.random()*Math.PI*2,r=9+Math.random()*58;
     const rx=Math.cos(a)*r,rz=Math.sin(a)*r;
     if(Math.hypot(rx+18,rz-10)<6) continue;
     const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.75,0),stone);
@@ -576,6 +576,67 @@ export function createWorld(scene) {
     // Ev iç kapısı kapalıdır; dışarı çıkış yalnızca KAPIDAN ÇIK etkileşimiyle olur.
     {type:'rect',minX:interiorX-.7,maxX:interiorX+.7,minZ:interiorZ+13.55,maxZ:interiorZ+14.25}
   );
+
+
+  // Yeni doğu yakası: asfalt yol, otopark, araçlar ve otobüs durağı.
+  const asphalt=material(0x454b50),roadLine=material(0xf4e6b5),rubber=material(0x202329),rim=material(0xaeb9bd);
+  const road=new THREE.Mesh(new THREE.BoxGeometry(7,.12,52),asphalt);
+  road.position.set(39,.02,37);road.rotation.y=2.05;road.receiveShadow=true;scene.add(road);
+  for(const side of [-1,1]){
+    const line=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,52),roadLine);
+    line.position.set(39+side*3.05,.095,37);line.rotation.y=2.05;scene.add(line);
+  }
+  function addVehicle(kind,x,z,yaw,color){
+    const group=new THREE.Group(),paint=material(color,.48),windowMat=new THREE.MeshStandardMaterial({color:0x8fc5d5,metalness:.12,roughness:.2});
+    const part=(geo,mat,px,py,pz)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(px,py,pz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;};
+    if(kind==='car'){
+      part(new THREE.BoxGeometry(2.25,.72,4.25),paint,0,.88,0);
+      part(new THREE.BoxGeometry(1.78,.82,2.05),windowMat,0,1.58,-.18);
+      part(new THREE.BoxGeometry(2.3,.16,1.05),paint,0,.52,1.55);
+      part(new THREE.BoxGeometry(2.3,.16,.85),paint,0,.52,-1.65);
+      for(const zz of [-1.38,1.38])for(const xx of [-1.13,1.13]){
+        const wheel=part(new THREE.CylinderGeometry(.43,.43,.24,16),rubber,xx,.48,zz);wheel.rotation.z=Math.PI/2;
+        const hub=part(new THREE.CylinderGeometry(.2,.2,.255,12),rim,xx,.48,zz);hub.rotation.z=Math.PI/2;
+      }
+      for(const xx of [-.78,.78])part(new THREE.BoxGeometry(.34,.18,.06),material(0xfff0bd),xx,.92,2.14);
+    }else if(kind==='bus'){
+      part(new THREE.BoxGeometry(2.9,2.85,9.2),paint,0,1.85,0);
+      part(new THREE.BoxGeometry(2.92,.28,9.25),material(0xe7e5d8),0,.62,0);
+      for(const zz of [-3.2,-1.6,0,1.6,3.2])part(new THREE.BoxGeometry(2.94,.9,.12),windowMat,0,2.45,zz);
+      for(const zz of [-3.1,3.1])for(const xx of [-1.48,1.48]){
+        const wheel=part(new THREE.CylinderGeometry(.52,.52,.28,16),rubber,xx,.58,zz);wheel.rotation.z=Math.PI/2;
+      }
+      part(new THREE.BoxGeometry(.08,1.65,.8),material(0x333b43),1.5,1.75,1.7);
+    }else{
+      const wheelFront=part(new THREE.CylinderGeometry(.43,.43,.18,16),rubber,0,.48,-1.05);wheelFront.rotation.z=Math.PI/2;
+      const wheelBack=part(new THREE.CylinderGeometry(.43,.43,.18,16),rubber,0,.48,.95);wheelBack.rotation.z=Math.PI/2;
+      part(new THREE.BoxGeometry(.38,.48,1.25),paint,0,.95,0);
+      part(new THREE.BoxGeometry(.52,.2,.65),material(0x292d34),0,1.27,.35);
+      part(new THREE.BoxGeometry(.1,.7,.1),rim,0,1.35,-.9);
+      part(new THREE.BoxGeometry(1.05,.09,.1),rim,0,1.7,-.95);
+      part(new THREE.SphereGeometry(.16,10,8),material(0xffe9a8),0,1.1,-.68);
+    }
+    group.position.set(x,0,z);group.rotation.y=yaw;scene.add(group);
+    colliders.push({type:'orientedRect',x,z,width:kind==='bus'?3.2:(kind==='car'?2.55:1.1),depth:kind==='bus'?9.6:(kind==='car'?4.6:2.8),yaw});
+    return group;
+  }
+  addVehicle('bus',23,45,2.05,0xe4bd45);
+  addVehicle('car',42,35,2.05,0x3479bd);
+  addVehicle('motorcycle',55,28,2.05,0xc84d3f);
+  // Otobüs durağı ve küçük bekleme alanı.
+  const stop=new THREE.Group();
+  const stopPost=material(0x4d5960),stopRoof=material(0x3e7d83);
+  for(const x of [-1.5,1.5]){
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,2.6,.12),stopPost);leg.position.set(x,1.3,0);stop.add(leg);
+  }
+  const roofMesh=new THREE.Mesh(new THREE.BoxGeometry(3.4,.18,1.5),stopRoof);roofMesh.position.y=2.65;stop.add(roofMesh);
+  const bench=new THREE.Mesh(new THREE.BoxGeometry(2.4,.16,.48),darkWood);bench.position.set(0,.55,.35);stop.add(bench);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(2.4,.8,.12),darkWood);back.position.set(0,1,.58);stop.add(back);
+  stop.position.set(17,0,49);stop.rotation.y=2.05;scene.add(stop);
+  const stopSign=new THREE.Mesh(new THREE.BoxGeometry(.12,3,.12),stopPost);stopSign.position.set(19,1.5,48);scene.add(stopSign);
+  const signBoard=new THREE.Mesh(new THREE.BoxGeometry(.65,.8,.12),material(0x2f7d91));signBoard.position.set(19,2.9,48);scene.add(signBoard);
+  // Yeni kıyı bölümüne ağaçlar ve kayalıklar.
+  [[-8,57],[3,63],[12,59],[63,12],[66,2],[60,-10],[-55,22],[-60,8],[-48,-38],[48,-42]].forEach(([x,z],i)=>addTree(x,z,.85+(i%3)*.12,i%2));
 
   const cloudMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
   for(let i=0;i<9;i++){
