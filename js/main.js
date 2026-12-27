@@ -27,7 +27,8 @@ sunlight.shadow.camera.top=75;sunlight.shadow.camera.bottom=-75;sunlight.shadow.
 
 const worldColliders=createWorld(scene);
 const marketItems=scene.userData.marketItems||[];
-const marketInterior=scene.userData.marketInterior;\nconst workplace=scene.userData.workplace;
+const marketInterior=scene.userData.marketInterior;
+const workplace=scene.userData.workplace;
 const playerState=createPlayer(scene);
 const controls=createControls(renderer,playerState);
 
@@ -153,7 +154,8 @@ function updateInteraction(){
   }else{
     const nearbyNeighbor=(scene.userData.neighbors||[]).find(n=>n.mesh.visible&&n.phase==='home'&&Math.hypot(p.x-n.mesh.position.x,p.z-n.mesh.position.z)<3.2);
     if(nearbyNeighbor)setInteraction('neighbor','KOMŞUYLA KONUŞ',nearbyNeighbor);
-    if(Math.hypot(p.x-marketInterior.entryX,p.z-marketInterior.entryZ)<3.4)setInteraction('marketEnter','MARKETE GİR');\n    if(workplace&&!jobWorking&&Math.hypot(p.x-workplace.x,p.z-workplace.z)<4.2)setInteraction('work','İŞ MERKEZİNDE ÇALIŞ');
+    if(Math.hypot(p.x-marketInterior.entryX,p.z-marketInterior.entryZ)<3.4)setInteraction('marketEnter','MARKETE GİR');
+    if(workplace&&!jobWorking&&Math.hypot(p.x-workplace.x,p.z-workplace.z)<4.2)setInteraction('work','İŞ MERKEZİNDE ÇALIŞ');
     if(Math.hypot(p.x-8,p.z+3.4)<4.5)setInteraction('homeEnter','EVE GİR');
   }
 }
@@ -259,7 +261,7 @@ function interact(){
       shoppingList=createShoppingList();
       collectedItems.clear();for(const key of Object.keys(purchasedCounts))delete purchasedCounts[key];for(const key of Object.keys(basket))delete basket[key];
       for(const item of marketItems){item.stock=300;item.refreshLabel(item.stock);item.mesh.visible=true;}
-      budget=500;wallet+=budget;totalSpent=0;questState='shopping';
+      budget=wallet;totalSpent=0;questState='shopping';
       showDialogue('Anne: Alışveriş listeni hazırladım. Önce iş merkezinde çalışıp para kazanabilirsin. Sonra ürünleri sepete koyup kasada öde.',[{label:'Tamam, anladım',say:'Tamam anne, alışverişe başlıyorum.',answer:'Anne: Dikkatli ol, poşet de almayı unutma.'},{label:'Poşet alabilir miyim?',say:'Poşet de alacağım.',answer:'Anne: Tabii, marketteki poşet rafından alabilirsin.'}]);
     }else if(questState==='return'){
       showDialogue('Anne: Alışveriş için teşekkür ederim. Cüzdanında ₺'+wallet+' kaldı.',[{label:'Rica ederim',say:'Rica ederim anne.',answer:'Anne: Ellerine sağlık!'}]);
