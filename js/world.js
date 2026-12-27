@@ -436,7 +436,7 @@ export function createWorld(scene) {
     const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),material(0xffe2a6));bulb.position.set(data.x+4,2.6,data.z+2);scene.add(bulb);
 
     const hairStyles=['long','parted','curly'];
-    const person=createHumanoid({shirtColor:data.shirt,pantsColor:[0x34465b,0x51463e,0x354d3d][index],skinColor:[0xe9b995,0xd9a47f,0xf0c49b][index],hairColor:data.hair,hairStyle:hairStyles[index]});
+    const person=createHumanoid({shirtColor:data.shirt,pantsColor:[0x34465b,0x51463e,0x354d3d][index],skinColor:[0xe9b995,0xd9a47f,0xf0c49b][index],hairColor:data.hair,hairStyle:hairStyles[index],scale:1.12});
     const shoppingBag=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.28),material(0xd6b87a));shoppingBag.position.set(.42,.72,.12);person.add(shoppingBag);
     person.position.set(data.x,0,data.z+4.8);scene.add(person);
     const route=[[data.x,data.z+4.8],[data.x*.55-3,data.z*.35+7],[ -9,11],[-13.4,7]];
@@ -730,27 +730,39 @@ export function createWorld(scene) {
         }
       }
     }else{
-      // Motosiklet: iki teker, çamurluklar, depo, sele, egzoz ve gidon.
-      wheel(0,-1.05,.42,.18);wheel(0,1.02,.42,.18);
-      part(new THREE.BoxGeometry(.58,.12,1.35),paint,0,.82,0);
-      part(new THREE.SphereGeometry(.38,20,14),paint,0,1.12,-.12);
-      part(new THREE.BoxGeometry(.55,.22,.72),black,0,1.28,.42);
-      part(new THREE.BoxGeometry(.48,.13,.78),material(0x292d34),0,1.38,.56);
-      part(new THREE.CylinderGeometry(.075,.09,.78,12),chrome,-.28,.57,.52,0,0,Math.PI/2);
-      part(new THREE.CylinderGeometry(.075,.09,.78,12),chrome,.28,.57,.52,0,0,Math.PI/2);
-      part(new THREE.BoxGeometry(.12,.7,.12),chrome,-.12,.88,-.83,.18);
-      part(new THREE.BoxGeometry(.12,.7,.12),chrome,.12,.88,-.83,.18);
-      part(new THREE.BoxGeometry(.12,.12,.92),trim,0,1.65,-.9);
-      part(new THREE.BoxGeometry(.18,.12,.16),chrome,-.52,1.65,-.9);
-      part(new THREE.BoxGeometry(.18,.12,.16),chrome,.52,1.65,-.9);
-      part(new THREE.SphereGeometry(.18,14,10),lamp,0,1.28,-.98);
-      part(new THREE.BoxGeometry(.32,.12,.08),tail,0,1.02,1.02);
-      part(new THREE.BoxGeometry(.18,.16,.28),paint,0,.82,-.88);
-      part(new THREE.BoxGeometry(.16,.1,.48),chrome,.32,.55,.28);
-      part(new THREE.BoxGeometry(.16,.1,.48),chrome,-.32,.55,.28);
-      part(new THREE.CylinderGeometry(.045,.045,.42,10),trim,-.48,1.12,-.85,0,0,.22);
-      part(new THREE.CylinderGeometry(.045,.045,.42,10),trim,.48,1.12,-.85,0,0,-.22);
-      part(new THREE.CircleGeometry(.11,16),glass,0,1.28,-1.17);
+      // Motosiklet: tüm parçalar ana şasiye ve tekerlek akslarına bağlı, dengeli model.
+      wheel(0,-1.02,.42,.2);wheel(0,1.02,.42,.2);
+      // Alt şasi ve motor bloğu tekerleklerin arasında.
+      part(new THREE.BoxGeometry(.16,.16,1.72),trim,0,.72,0);
+      part(new THREE.BoxGeometry(.52,.42,.58),chrome,0,.66,.12);
+      part(new THREE.BoxGeometry(.58,.12,1.02),paint,0,.83,-.12);
+      // Yakıt deposu alçak ve şasiyle birleşik; büyük küre görünümü kaldırıldı.
+      const tank=part(new THREE.SphereGeometry(.34,24,18),paint,0,1.08,-.22);
+      tank.scale.set(.92,.72,1.22);
+      // Sele, arka kuyruk ve çamurluk.
+      part(new THREE.BoxGeometry(.48,.16,.82),black,0,1.19,.58);
+      part(new THREE.BoxGeometry(.42,.12,.48),paint,0,1.08,1.02);
+      part(new THREE.BoxGeometry(.5,.1,.68),trim,0,.94,1.03);
+      // Ön maşa: iki boru ön aksın üst noktasına bağlanır.
+      for(const side of [-1,1]){
+        part(new THREE.CylinderGeometry(.055,.065,.78,12),chrome,side*.13,.91,-.78,.12);
+        part(new THREE.BoxGeometry(.12,.1,.48),trim,side*.39,.48,.28);
+      }
+      // Gidon ve iki ayna, ön maşanın hemen üstünde.
+      part(new THREE.BoxGeometry(.82,.075,.09),chrome,0,1.38,-.82);
+      part(new THREE.CylinderGeometry(.035,.04,.28,10),trim,-.39,1.53,-.82);
+      part(new THREE.CylinderGeometry(.035,.04,.28,10),trim,.39,1.53,-.82);
+      part(new THREE.SphereGeometry(.105,14,10),darkGlass,-.39,1.69,-.82);
+      part(new THREE.SphereGeometry(.105,14,10),darkGlass,.39,1.69,-.82);
+      // Far ve stop lambası gövdeye bitişik.
+      part(new THREE.SphereGeometry(.16,18,12),lamp,0,1.12,-1.02);
+      part(new THREE.BoxGeometry(.3,.13,.08),tail,0,1.02,1.18);
+      // Egzoz ve ayaklıklar şasinin alt yanında.
+      part(new THREE.CylinderGeometry(.07,.09,.78,12),chrome,.34,.57,.48,Math.PI/2,0,0);
+      part(new THREE.CylinderGeometry(.045,.055,.34,10),trim,-.32,.5,.22,0,0,Math.PI/2);
+      part(new THREE.CylinderGeometry(.045,.055,.34,10),trim,.32,.5,.22,0,0,Math.PI/2);
+      // Ön çamurluk, tekerleğin hemen üstünde.
+      part(new THREE.BoxGeometry(.48,.1,.72),paint,0,.91,-1.02);
     }
     group.position.set(x,0,z);group.rotation.y=yaw;scene.add(group);
     colliders.push({type:'orientedRect',x,z,width:kind==='bus'?3.35:(kind==='car'?2.75:1.25),depth:kind==='bus'?9.7:(kind==='car'?4.8:2.9),yaw});
