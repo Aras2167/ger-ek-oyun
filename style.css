@@ -39,3 +39,10 @@ canvas:active{cursor:grabbing}
 @media(max-width:520px){#activityPanel{padding:10px;border-radius:14px}#activityPanel .activityTop strong{font-size:13px}#activityClose{padding:7px 9px;font-size:11px}#activityInfo{font-size:13px}}
 
 #viewMode{position:fixed;left:12px;top:12px;z-index:9;padding:9px 12px;border:1px solid #ffffffdd;border-radius:10px;background:#173b2beF;color:#fff;font-weight:800;font-size:12px;box-shadow:0 3px 12px #1235;touch-action:manipulation}
+
+/* Fixed first-person aiming reticle; the browser cursor is captured by Pointer Lock. */
+#crosshair{position:fixed;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);z-index:30;pointer-events:none;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000)}
+#crosshair[hidden]{display:none}
+#crosshair span{position:absolute;left:50%;top:50%;display:block;background:#fff;border:1px solid #161616;border-radius:1px;transform:translate(-50%,-50%)}
+#crosshair span:first-child{width:25px;height:2px}
+#crosshair span:last-child{width:2px;height:25px}
