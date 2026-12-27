@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=45';
+import { createWorld } from './world.js?v=46';
 import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=19';
 import { createControls } from './controls.js?v=10';
 import { updateCamera } from './camera.js?v=8';
@@ -27,7 +27,7 @@ sunlight.shadow.camera.top=75;sunlight.shadow.camera.bottom=-75;sunlight.shadow.
 
 const worldColliders=createWorld(scene);
 const marketItems=scene.userData.marketItems||[];
-const marketInterior=scene.userData.marketInterior;
+const marketInterior=scene.userData.marketInterior;\nconst workplace=scene.userData.workplace;
 const playerState=createPlayer(scene);
 const controls=createControls(renderer,playerState);
 
@@ -71,7 +71,7 @@ const groceryPool=['Ekmek','Süt','Yumurta','Elma','Peynir','Domates','Makarna',
 const prices={Ekmek:18,Süt:32,Yumurta:45,Elma:12,Peynir:58,Domates:16,Makarna:28,Pirinç:35,Muz:14,Su:10,Yoğurt:30,Patates:15,Salatalık:13,Portakal:17,Poşet:2};
 const units={Ekmek:'adet',Süt:'şişe',Yumurta:'adet',Elma:'kg',Peynir:'kg',Domates:'kg',Makarna:'paket',Pirinç:'kg',Muz:'kg',Su:'şişe',Yoğurt:'adet',Patates:'kg',Salatalık:'kg',Portakal:'kg',Poşet:'adet'};
 const basket={};const purchasedCounts={};
-let budget=0,totalSpent=0,wallet=500;
+let budget=0,totalSpent=0,wallet=0;\nlet jobWorking=false;
 function createShoppingList(){
   const items=[...groceryPool];
   for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
@@ -152,9 +152,35 @@ function updateInteraction(){
   }else{
     const nearbyNeighbor=(scene.userData.neighbors||[]).find(n=>n.mesh.visible&&n.phase==='home'&&Math.hypot(p.x-n.mesh.position.x,p.z-n.mesh.position.z)<3.2);
     if(nearbyNeighbor)setInteraction('neighbor','KOMŞUYLA KONUŞ',nearbyNeighbor);
-    if(Math.hypot(p.x-marketInterior.entryX,p.z-marketInterior.entryZ)<3.4)setInteraction('marketEnter','MARKETE GİR');
+    if(Math.hypot(p.x-marketInterior.entryX,p.z-marketInterior.entryZ)<3.4)setInteraction('marketEnter','MARKETE GİR');\n    if(workplace&&!jobWorking&&Math.hypot(p.x-workplace.x,p.z-workplace.z)<4.2)setInteraction('work','İŞ MERKEZİNDE ÇALIŞ');
     if(Math.hypot(p.x-8,p.z+3.4)<4.5)setInteraction('homeEnter','EVE GİR');
   }
+}
+function startWorkShift(role,reward){
+  if(jobWorking)return;
+  jobWorking=true;setInteraction('','');
+  showDialogue('Çalışıyorsun: '+role+'. 12 saniye sonra vardiyan bitecek.');
+  window.setTimeout(()=>{
+    wallet+=reward;jobWorking=false;refreshQuestPanel();
+    showDialogue('Vardiya tamamlandı! '+role+' karşılığında ₺'+reward+' kazandın. Yeni bakiyen: ₺'+wallet+'.');
+  },12000);
+}
+function returnBasketItem(name){
+  if(!basket[name])return;
+  basket[name]--;
+  if(basket[name]<=0)delete basket[name];
+  const item=marketItems.find(entry=>entry.name===name);
+  if(item){item.stock++;item.mesh.visible=true;item.refreshLabel(item.stock);}
+  refreshQuestPanel();
+}
+function askBagChoice(){
+  const subtotal=basketTotal();
+  showDialogue('Kasiyer: Ürünlerin toplamı ₺'+subtotal+'. Kaç poşet istersin? Her poşet ₺2.',[
+    {label:'Poşet istemiyorum',say:'Poşet istemiyorum.',answer:'',action:()=>finishCheckout(0)},
+    {label:'1 poşet',say:'Bir poşet alayım.',answer:'',action:()=>finishCheckout(1)},
+    {label:'2 poşet',say:'İki poşet alayım.',answer:'',action:()=>finishCheckout(2)},
+    {label:'3 poşet',say:'Üç poşet alayım.',answer:'',action:()=>finishCheckout(3)}
+  ]);
 }
 function finishCheckout(bagCount){
   const subtotal=basketTotal();
@@ -233,7 +259,7 @@ function interact(){
       collectedItems.clear();for(const key of Object.keys(purchasedCounts))delete purchasedCounts[key];for(const key of Object.keys(basket))delete basket[key];
       for(const item of marketItems){item.stock=300;item.refreshLabel(item.stock);item.mesh.visible=true;}
       budget=500;wallet+=budget;totalSpent=0;questState='shopping';
-      showDialogue('Anne: Alışveriş listeni hazırladım. Ürünleri sepete koy, sonra kasada öde.',[{label:'Tamam, anladım',say:'Tamam anne, alışverişe başlıyorum.',answer:'Anne: Dikkatli ol, poşet de almayı unutma.'},{label:'Poşet alabilir miyim?',say:'Poşet de alacağım.',answer:'Anne: Tabii, marketteki poşet rafından alabilirsin.'}]);
+      showDialogue('Anne: Alışveriş listeni hazırladım. Önce iş merkezinde çalışıp para kazanabilirsin. Sonra ürünleri sepete koyup kasada öde.',[{label:'Tamam, anladım',say:'Tamam anne, alışverişe başlıyorum.',answer:'Anne: Dikkatli ol, poşet de almayı unutma.'},{label:'Poşet alabilir miyim?',say:'Poşet de alacağım.',answer:'Anne: Tabii, marketteki poşet rafından alabilirsin.'}]);
     }else if(questState==='return'){
       showDialogue('Anne: Alışveriş için teşekkür ederim. Cüzdanında ₺'+wallet+' kaldı.',[{label:'Rica ederim',say:'Rica ederim anne.',answer:'Anne: Ellerine sağlık!'}]);
       questState='none';shoppingList=[];collectedItems.clear();budget=0;totalSpent=0;
@@ -248,8 +274,20 @@ function interact(){
       const required=shoppingList.find(item=>item.name===name);
       if(required&&basketCount(name)<=required.quantity)collectedItems.add(name);
     }
+  }else if(mode==='work'){
+    if(jobWorking)return;
+    showDialogue('İş Merkezi: Hangi işi yapmak istersin? Her vardiya 12 saniye sürer.',[
+      {label:'Kargo dağıtımı · ₺100',say:'Kargo dağıtımında çalışacağım.',answer:'Görev başladı. Teslimatları tamamla.',action:()=>startWorkShift('Kargo dağıtımı',100)},
+      {label:'Temizlik · ₺120',say:'Temizlik işini seçiyorum.',answer:'Görev başladı. Alanı temizle.',action:()=>startWorkShift('Temizlik',120)},
+      {label:'Raf düzenleme · ₺140',say:'Raf düzenleme işini seçiyorum.',answer:'Görev başladı. Rafları düzenle.',action:()=>startWorkShift('Raf düzenleme',140)}
+    ]);
   }else if(mode==='cashier'){
-    if(questState==='none'&&Object.values(basket).every(qty=>qty<=0)){
+    const basketEntries=Object.entries(basket).filter(([,qty])=>qty>0);
+    if(basketEntries.length){
+      const returnChoices=basketEntries.map(([name,qty])=>({label:name+' × '+qty+' geri bırak',say:name+' ürününü geri bırakıyorum.',answer:'Kasiyer: Ürünü sepete geri ekledim.',action:()=>returnBasketItem(name)}));
+      returnChoices.push({label:'Ödemeye geç',say:'Ödeme yapmak istiyorum.',answer:'Kasiyer: Kaç poşet istersin?',action:()=>askBagChoice()});
+      showDialogue('Kasiyer: İstersen ürünleri geri bırakabilir veya ödemeye geçebilirsin.',returnChoices);
+    }else if(questState==='none'&&Object.values(basket).every(qty=>qty<=0)){
       showDialogue('Kasiyer: Merhaba! Sepetinde ürün yok. Önce raflardan ürün seçebilirsin.', [{label:'Tamam',say:'Biraz alışveriş yapayım.',answer:'Kasiyer: Elbette, iyi alışverişler.'}]);
     }else if(questState==='return'&&Object.values(basket).every(qty=>qty<=0)){
       showDialogue('Kasiyer: İyi günler! Yine bekleriz.');
@@ -258,13 +296,7 @@ function interact(){
       if(itemCount===0){
         showDialogue('Kasiyer: Sepetinde ürün yok. Ödeme alınmadı; raflardan ürün seçebilirsin.',[{label:'Teşekkürler',say:'Teşekkür ederim.',answer:'Kasiyer: İyi günler!'}]);
       }else{
-        const subtotal=basketTotal();
-        showDialogue('Kasiyer: Ürünlerin toplamı ₺'+subtotal+'. Kaç poşet istersin? Her poşet ₺2.',[
-          {label:'Poşet istemiyorum',say:'Poşet istemiyorum.',answer:'',action:()=>finishCheckout(0)},
-          {label:'1 poşet',say:'Bir poşet alayım.',answer:'',action:()=>finishCheckout(1)},
-          {label:'2 poşet',say:'İki poşet alayım.',answer:'',action:()=>finishCheckout(2)},
-          {label:'3 poşet',say:'Üç poşet alayım.',answer:'',action:()=>finishCheckout(3)}
-        ]);
+        askBagChoice();
       }
     }
   }
