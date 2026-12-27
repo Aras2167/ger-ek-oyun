@@ -1,6 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=35';
-import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=14';
+import { createWorld } from './world.js?v=36';
+import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=15';
 import { createControls } from './controls.js?v=10';
 import { updateCamera } from './camera.js?v=8';
 
@@ -10,7 +10,7 @@ scene.fog=new THREE.Fog(0x91d7f5,65,155);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2.25));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
