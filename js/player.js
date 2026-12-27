@@ -12,7 +12,11 @@ export function createPlayer(scene) {
   head.position.y=2.05; head.castShadow=true; player.add(head);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.39,24,16,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x493329}));
   hair.position.y=2.18; hair.castShadow=true; player.add(hair);
-  const legs=[],feet=[];
+  const legs=[],feet=[],arms=[];
+  for(const side of [-1,1]){
+    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,6,14),shirt);
+    arm.position.set(side*.57,1.18,0);arm.rotation.z=-side*.12;arm.castShadow=true;player.add(arm);arms.push(arm);
+  }
   for(const x of [-.22,.22]){
     const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.42,5,12),pants);
     leg.position.set(x,.42,0); leg.castShadow=true; player.add(leg); legs.push(leg);
@@ -21,13 +25,14 @@ export function createPlayer(scene) {
   }
   player.position.set(0,.56,0);
   scene.add(player);
-  return { player, body, head, hair, legs, feet, velocityY:0, onGround:true, seated:false, crouching:false, activity:null };
+  return { player, body, head, hair, legs, feet, arms, velocityY:0, onGround:true, seated:false, crouching:false, activity:null };
 }
 
 export function setPlayerSeated(state,seated){
-  const {body,head,hair,legs,feet}=state;
+  const {body,head,hair,legs,feet,arms}=state;
   if(seated){
     body.position.y=.96;body.rotation.x=0;
+    arms?.forEach((arm,i)=>{arm.position.y=1.02;arm.rotation.z=i===0?-.35:.35;});
     head.position.y=1.73;hair.position.y=1.86;
     legs[0].position.set(-.22,.55,.28);legs[1].position.set(.22,.55,.28);
     legs.forEach(leg=>leg.rotation.x=-Math.PI/2);
@@ -35,6 +40,7 @@ export function setPlayerSeated(state,seated){
     feet.forEach(foot=>foot.rotation.x=-Math.PI/2);
   }else{
     body.position.set(0,1.15,0);body.rotation.set(0,0,0);
+    arms?.forEach((arm,i)=>{arm.position.set(i===0?-.57:.57,1.18,0);arm.rotation.set(0,0,i===0?.12:-.12);});
     head.position.set(0,2.05,0);hair.position.set(0,2.18,0);
     legs[0].position.set(-.22,.42,0);legs[1].position.set(.22,.42,0);
     legs.forEach(leg=>leg.rotation.set(0,0,0));
