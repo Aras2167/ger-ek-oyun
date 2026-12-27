@@ -3,6 +3,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 export function updateCamera(camera, player, controls, delta) {
   const {yaw,pitch,distance=9.5,firstPerson=false}=controls.getCamera();
   const smooth=1-Math.pow(.001,delta);
+  player.visible=!firstPerson;
   if(firstPerson){
     const eye=new THREE.Vector3(player.position.x,player.position.y+1.62,player.position.z);
     const direction=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
