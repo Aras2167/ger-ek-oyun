@@ -40,7 +40,7 @@ export function createWorld(scene) {
   }
   for(let i=0;i<78;i++){
     const a=Math.random()*Math.PI*2,r=15+Math.random()*33,x=Math.cos(a)*r,z=Math.sin(a)*r;
-    if(Math.hypot(x-8,z+8)<9 || Math.hypot(x+18,z-10)<7) continue;
+    if(Math.hypot(x-8,z+8)<9 || Math.hypot(x+18,z-10)<7 || Math.hypot(x+12,z+19)<7 || Math.hypot(x-22,z+17)<7 || Math.hypot(x-25,z-12)<7) continue;
     addTree(x,z,.72+Math.random()*.65,i%3===0?1:0);
   }
   for(let i=0;i<28;i++){
@@ -333,6 +333,93 @@ export function createWorld(scene) {
     // Ana adadaki evin kapı boşluğu da fiziksel olarak kapalıdır.
     {type:'rect',minX:7.3,maxX:8.7,minZ:-5.82,maxZ:-5.18}
   );
+
+
+  // Mahalle: üç yeni ev, bahçe detayları, yürüyüş yolları ve komşular.
+  const neighborHomes=[
+    {id:'neighborA',x:-12,z:-19,wall:0xe9c89a,roof:0x9b5144,shirt:0x477fa8,hair:0x49352b},
+    {id:'neighborB',x:22,z:-17,wall:0xd9e5df,roof:0x456d83,shirt:0xa45f45,hair:0x292522},
+    {id:'neighborC',x:25,z:12,wall:0xe8d5b4,roof:0x687c48,shirt:0x7c9854,hair:0x65452f}
+  ];
+  const pathMaterial=material(0xc4a779);
+  const neighborActors=[];
+  function addPath(points){
+    const curve=new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,.035,z)));
+    const path=new THREE.Mesh(new THREE.TubeGeometry(curve,48,.58,7,false),pathMaterial);
+    path.receiveShadow=true;scene.add(path);
+  }
+  function buildNeighborHouse(data,index){
+    const house=new THREE.Group();
+    const wallMat=material(data.wall),roofMat=material(data.roof),trim=material(0x68432d);
+    const part=(geo,mat,x,y,z)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;house.add(mesh);return mesh;};
+    part(new THREE.BoxGeometry(7,.25,6),material(0x9a7957),0,.05,0);
+    part(new THREE.BoxGeometry(7,3.5,.25),wallMat,0,1.8,-3);
+    part(new THREE.BoxGeometry(.25,3.5,6),wallMat,-3.5,1.8,0);
+    part(new THREE.BoxGeometry(.25,3.5,6),wallMat,3.5,1.8,0);
+    part(new THREE.BoxGeometry(2.55,3.5,.25),wallMat,-2.225,1.8,3);
+    part(new THREE.BoxGeometry(2.55,3.5,.25),wallMat,2.225,1.8,3);
+    part(new THREE.BoxGeometry(2,1,.25),wallMat,0,3.05,3);
+    const roofShape=part(new THREE.ConeGeometry(5.25,2.9,4),roofMat,0,4.65,0);roofShape.rotation.y=Math.PI/4;
+    part(new THREE.BoxGeometry(1.45,2.45,.16),trim,0,1.25,2.92);
+    part(new THREE.SphereGeometry(.07,8,6),material(0xe8c36e),.48,1.2,3.03);
+    for(const x of [-2.15,2.15]){
+      part(new THREE.BoxGeometry(1.25,1.2,.16),trim,x,2.15,3.02);
+      part(new THREE.BoxGeometry(1.02,.96,.08),glass,x,2.15,3.1);
+      part(new THREE.BoxGeometry(.07,1.02,.1),white,x,2.15,3.16);
+      part(new THREE.BoxGeometry(1.05,.07,.1),white,x,2.15,3.16);
+      part(new THREE.BoxGeometry(1.35,.12,.45),trim,x,1.48,3.15);
+    }
+    // Sundurma, baca ve ev numarası.
+    part(new THREE.BoxGeometry(3.2,.18,1.5),trim,0,2.85,3.8);
+    part(new THREE.BoxGeometry(.22,2,.22),material(0x87584a),2.25,5,-1.4);
+    const numberCanvas=document.createElement('canvas');numberCanvas.width=128;numberCanvas.height=128;
+    const nctx=numberCanvas.getContext('2d');nctx.fillStyle='#68432d';nctx.fillRect(0,0,128,128);nctx.fillStyle='#fff4d6';nctx.font='bold 78px Arial';nctx.textAlign='center';nctx.textBaseline='middle';nctx.fillText(String(index+2),64,66);
+    const numberTex=new THREE.CanvasTexture(numberCanvas);numberTex.colorSpace=THREE.SRGBColorSpace;
+    const numberPlate=new THREE.Mesh(new THREE.PlaneGeometry(.55,.55),new THREE.MeshBasicMaterial({map:numberTex}));
+    numberPlate.position.set(1.15,2.05,3.14);house.add(numberPlate);
+    house.position.set(data.x,0,data.z);scene.add(house);
+    // Ön bahçe: alçak çit, posta kutusu, çiçekler ve taş döşeme.
+    const fenceMat=material(0xf0e3c9);
+    for(let side=-1;side<=1;side+=2){
+      const fence=new THREE.Mesh(new THREE.BoxGeometry(.12,.65,4.6),fenceMat);fence.position.set(side*5,.34,1.4);house.add(fence);
+      for(let k=0;k<5;k++){const post=new THREE.Mesh(new THREE.BoxGeometry(.18,.85,.18),trim);post.position.set(side*5,.42,-.7+k*1.05);house.add(post);}
+    }
+    const mailbox=new THREE.Group();
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.9,7),trim);pole.position.y=.45;mailbox.add(pole);
+    const box=new THREE.Mesh(new THREE.BoxGeometry(.55,.38,.42),material(0x477b91));box.position.y=1;mailbox.add(box);
+    mailbox.position.set(-4.5,0,3.6);house.add(mailbox);
+    for(let k=0;k<7;k++){
+      const flower=new THREE.Group();
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.35,5),material(0x3c8546));stem.position.y=.18;flower.add(stem);
+      const bloom=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),material([0xe6a4b0,0xf1d36c,0xffffff][k%3]));bloom.position.y=.39;flower.add(bloom);
+      flower.position.set(-2.7+k*.9,0,4.35+(k%2)*.35);house.add(flower);
+    }
+    colliders.push(
+      {type:'rect',minX:data.x-3.8,maxX:data.x+3.8,minZ:data.z-3.35,maxZ:data.z-2.8},
+      {type:'rect',minX:data.x-3.8,maxX:data.x-3.2,minZ:data.z-2.8,maxZ:data.z+2.8},
+      {type:'rect',minX:data.x+3.2,maxX:data.x+3.8,minZ:data.z-2.8,maxZ:data.z+2.8},
+      {type:'rect',minX:data.x-3.8,maxX:data.x-1.25,minZ:data.z+2.8,maxZ:data.z+3.35},
+      {type:'rect',minX:data.x+1.25,maxX:data.x+3.8,minZ:data.z+2.8,maxZ:data.z+3.35}
+    );
+    // Bahçe lambası ve evin sıcak ışığı.
+    const lamp=new THREE.PointLight(0xffd49a,10,9,2);lamp.position.set(data.x+4,3,data.z+2);scene.add(lamp);
+    const lampPost=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,2.5,7),trim);lampPost.position.set(data.x+4,1.25,data.z+2);scene.add(lampPost);
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),material(0xffe2a6));bulb.position.set(data.x+4,2.6,data.z+2);scene.add(bulb);
+
+    const person=new THREE.Group(),skin=material(0xe9b995),shirt=material(data.shirt),pants=material(0x34465b),hair=material(data.hair);
+    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.76,5,10),shirt);body.position.y=1.04;body.castShadow=true;person.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.29,14,12),skin);head.position.y=1.82;head.castShadow=true;person.add(head);
+    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8,0,Math.PI*2,0,Math.PI*.58),hair);hairCap.position.y=1.94;person.add(hairCap);
+    const legs=[];
+    for(const lx of [-.15,.15]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.11,.12,.58,9),pants);leg.position.set(lx,.32,0);person.add(leg);legs.push(leg);}
+    const shoppingBag=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.28),material(0xd6b87a));shoppingBag.position.set(.42,.72,.12);person.add(shoppingBag);
+    person.userData.walkLegs=legs;person.position.set(data.x,data.z*0,data.z+4.8);scene.add(person);
+    const route=[[data.x,data.z+4.8],[data.x*.55-3,data.z*.35+7],[ -9,11],[-13.4,7]];
+    addPath([[data.x,data.z+4.8],[data.x*.55-3,data.z*.35+7],[-9,11],[-13.4,7]]);
+    neighborActors.push({id:data.id,mesh:person,home:[data.x,data.z+4.8],route,speed:1.15+index*.12,phase:'home',timer:5+index*8,waypointIndex:0,walkPhase:0,shoppingRoute:[[596,505],[600,505],[604,500],[602,495],[598,495]]});
+  }
+  neighborHomes.forEach(buildNeighborHouse);
+  scene.userData.neighbors=neighborActors;
 
   // Ana adadan çok uzakta bulunan, daha geniş ayrı ev içi alanı.
   const interiorX=500, interiorZ=500;
