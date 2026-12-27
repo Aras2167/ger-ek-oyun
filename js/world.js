@@ -2,8 +2,23 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 export function createWorld(scene) {
   const material = (color, roughness = 1) => new THREE.MeshStandardMaterial({ color, roughness });
-  const grass = material(0x70b85c), grassLight = material(0x8bc96a);
-  const sand = material(0xe4cf96), trunk = material(0x80502f);
+  const makeSurfaceTexture=(base,detail,count)=>{
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+    const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
+    for(let i=0;i<count;i++){
+      const x=Math.random()*512,y=Math.random()*512;
+      ctx.globalAlpha=.08+Math.random()*.16;ctx.fillStyle=detail;
+      ctx.beginPath();ctx.ellipse(x,y,1+Math.random()*3,1+Math.random()*2,Math.random()*Math.PI,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+    texture.repeat.set(12,12);texture.anisotropy=8;texture.colorSpace=THREE.SRGBColorSpace;
+    return texture;
+  };
+  const grass = material(0xffffff), grassLight = material(0x8bc96a);
+  grass.map=makeSurfaceTexture('#79b963','#315d32',2600);grass.needsUpdate=true;
+  const sand = material(0xe4cf96);sand.map=makeSurfaceTexture('#d9c18a','#8c7048',1500);sand.needsUpdate=true;
+  const trunk = material(0x80502f);
   const leaves = [material(0x267b48), material(0x3d9951), material(0x65ad55)];
   const stone = material(0x899393), wall = material(0xe4c99a);
   const roof = material(0xa94f3d), darkWood = material(0x68432d);
@@ -13,9 +28,9 @@ export function createWorld(scene) {
 
   const sea = new THREE.Mesh(new THREE.CircleGeometry(230,64), new THREE.MeshStandardMaterial({color:0x45a9c2,roughness:.35}));
   sea.rotation.x = -Math.PI/2; sea.position.y = -5.25; scene.add(sea);
-  const island = new THREE.Mesh(new THREE.CylinderGeometry(73,78,6,96,1),grass);
+  const island = new THREE.Mesh(new THREE.CylinderGeometry(73,78,6,128,2),grass);
   island.position.y=-2.5; island.receiveShadow=true; scene.add(island);
-  const beach = new THREE.Mesh(new THREE.CylinderGeometry(75,79,1.5,96,1),sand);
+  const beach = new THREE.Mesh(new THREE.CylinderGeometry(75,79,1.5,128,2),sand);
   beach.position.y=-4.1; beach.receiveShadow=true; scene.add(beach);
   // Güvenli başlangıç alanı: oyuncunun doğduğu merkezde düz ve görünür zemin.
   const spawnPad=new THREE.Mesh(new THREE.CircleGeometry(8,32),grassLight);
@@ -25,12 +40,12 @@ export function createWorld(scene) {
 
   function addTree(x,z,s=1,variant=0){
     const group=new THREE.Group();
-    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.2*s,.32*s,2.1*s,18),trunk);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.2*s,.32*s,2.1*s,24,2),trunk);
     stem.position.y=1.05*s; stem.castShadow=true; group.add(stem);
     for(let i=0;i<3;i++){
       const crown=variant===1
-        ? new THREE.Mesh(new THREE.SphereGeometry((1.05-i*.12)*s,24,16),leaves[(i+variant)%3])
-        : new THREE.Mesh(new THREE.ConeGeometry((1.35-i*.2)*s,1.75*s,20,2),leaves[(i+variant)%3]);
+        ? new THREE.Mesh(new THREE.SphereGeometry((1.05-i*.12)*s,32,24),leaves[(i+variant)%3])
+        : new THREE.Mesh(new THREE.ConeGeometry((1.35-i*.2)*s,1.75*s,32,4),leaves[(i+variant)%3]);
       crown.position.y=(2+i*.72)*s; crown.castShadow=true; group.add(crown);
     }
     group.position.set(x,0,z); group.rotation.y=(x*13+z*7)%6; scene.add(group);
@@ -47,7 +62,7 @@ export function createWorld(scene) {
     const rx=Math.cos(a)*r,rz=Math.sin(a)*r;
     const roadDx=rx-39,roadDz=rz-37,roadAlong=roadDx*Math.sin(2.05)+roadDz*Math.cos(2.05),roadAcross=roadDx*Math.cos(2.05)-roadDz*Math.sin(2.05);
     if(Math.hypot(rx+18,rz-10)<6 || (Math.abs(roadAlong)<30&&Math.abs(roadAcross)<7.5)) continue;
-    const rock=new THREE.Mesh(new THREE.SphereGeometry(.58+Math.random()*.45,20,14),stone);
+    const rock=new THREE.Mesh(new THREE.SphereGeometry(.58+Math.random()*.45,28,20),stone);
     rock.position.set(rx,.05,rz); rock.rotation.set(Math.random(),Math.random(),Math.random());
     rock.scale.set(.85+Math.random()*.5,.48+Math.random()*.35,.85+Math.random()*.5); rock.castShadow=true; scene.add(rock);
     colliders.push({type:'circle',x:rx,z:rz,radius:.18,jumpable:true,height:.72});
@@ -304,7 +319,7 @@ export function createWorld(scene) {
   cabinWall(-1.8375,1.8,2.5,2.325,3.6,.18);
   cabinWall(1.8375,1.8,2.5,2.325,3.6,.18);
   cabinWall(0,3.05,2.5,1.35,1.1,.18);
-  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(4.8,2.8,12,2),roof);
+  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(4.8,2.8,32,2),roof);
   roofMesh.rotation.y=Math.PI/4; roofMesh.position.y=4.7; roofMesh.castShadow=true; cabin.add(roofMesh);
   const door=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.12),darkWood);
   door.position.set(0,1.25,2.38); cabin.add(door);
@@ -359,7 +374,7 @@ export function createWorld(scene) {
     part(new THREE.BoxGeometry(2.55,3.5,.25),wallMat,-2.225,1.8,3);
     part(new THREE.BoxGeometry(2.55,3.5,.25),wallMat,2.225,1.8,3);
     part(new THREE.BoxGeometry(2,1,.25),wallMat,0,3.05,3);
-    const roofShape=part(new THREE.ConeGeometry(5.25,2.9,12,2),roofMat,0,4.65,0);roofShape.rotation.y=Math.PI/4;
+    const roofShape=part(new THREE.ConeGeometry(5.25,2.9,32,2),roofMat,0,4.65,0);roofShape.rotation.y=Math.PI/4;
     part(new THREE.BoxGeometry(1.45,2.45,.16),trim,0,1.25,2.92);
     part(new THREE.SphereGeometry(.07,8,6),material(0xe8c36e),.48,1.2,3.03);
     for(const x of [-2.15,2.15]){
@@ -592,23 +607,41 @@ export function createWorld(scene) {
     if(kind==='car'){
       part(new THREE.BoxGeometry(2.25,.72,4.25),paint,0,.88,0);
       part(new THREE.BoxGeometry(1.78,.82,2.05),windowMat,0,1.58,-.18);
+      part(new THREE.BoxGeometry(.06,.48,1.42),windowMat,-.91,1.62,-.18);
+      part(new THREE.BoxGeometry(.06,.48,1.42),windowMat,.91,1.62,-.18);
       part(new THREE.BoxGeometry(2.3,.16,1.05),paint,0,.52,1.55);
       part(new THREE.BoxGeometry(2.3,.16,.85),paint,0,.52,-1.65);
+      part(new THREE.BoxGeometry(2.18,.2,.12),material(0x30363b),0,.62,-2.12);
+      part(new THREE.BoxGeometry(2.18,.2,.12),material(0x30363b),0,.62,2.12);
+      part(new THREE.BoxGeometry(.38,.16,.08),material(0xfff2c4),-.72,.98,-2.14);
+      part(new THREE.BoxGeometry(.38,.16,.08),material(0xfff2c4),.72,.98,-2.14);
+      part(new THREE.BoxGeometry(.38,.16,.08),material(0xb8322e),-.72,.98,2.14);
+      part(new THREE.BoxGeometry(.38,.16,.08),material(0xb8322e),.72,.98,2.14);
+      for(const side of [-1,1]){
+        part(new THREE.BoxGeometry(.08,.12,.18),paint,side*1.16,1.35,-.78);
+        part(new THREE.BoxGeometry(.08,.12,.18),windowMat,side*1.2,1.42,-.78);
+      }
       for(const zz of [-1.38,1.38])for(const xx of [-1.13,1.13]){
-        const wheel=part(new THREE.CylinderGeometry(.43,.43,.24,16),rubber,xx,.48,zz);wheel.rotation.z=Math.PI/2;
-        const hub=part(new THREE.CylinderGeometry(.2,.2,.255,12),rim,xx,.48,zz);hub.rotation.z=Math.PI/2;
+        const wheel=part(new THREE.CylinderGeometry(.43,.43,.24,28),rubber,xx,.48,zz);wheel.rotation.z=Math.PI/2;
+        const hub=part(new THREE.CylinderGeometry(.2,.2,.255,24),rim,xx,.48,zz);hub.rotation.z=Math.PI/2;
       }
       for(const xx of [-.78,.78])part(new THREE.BoxGeometry(.34,.18,.06),material(0xfff0bd),xx,.92,2.14);
     }else if(kind==='bus'){
       part(new THREE.BoxGeometry(2.9,2.85,9.2),paint,0,1.85,0);
       part(new THREE.BoxGeometry(2.92,.28,9.25),material(0xe7e5d8),0,.62,0);
-      for(const zz of [-3.2,-1.6,0,1.6,3.2])part(new THREE.BoxGeometry(2.94,.9,.12),windowMat,0,2.45,zz);
+      for(const zz of [-3.2,-1.6,0,1.6,3.2]){
+        part(new THREE.BoxGeometry(2.94,.9,.12),windowMat,0,2.45,zz);
+        part(new THREE.BoxGeometry(.06,.9,1.35),windowMat,-1.48,2.45,zz);
+        part(new THREE.BoxGeometry(.06,.9,1.35),windowMat,1.48,2.45,zz);
+      }
+      part(new THREE.BoxGeometry(2.55,.12,.12),material(0x30363b),0,.62,-4.62);
+      part(new THREE.BoxGeometry(2.55,.12,.12),material(0x30363b),0,.62,4.62);
       for(const zz of [-3.1,3.1])for(const xx of [-1.48,1.48]){
-        const wheel=part(new THREE.CylinderGeometry(.52,.52,.28,16),rubber,xx,.58,zz);wheel.rotation.z=Math.PI/2;
+        const wheel=part(new THREE.CylinderGeometry(.52,.52,.28,28),rubber,xx,.58,zz);wheel.rotation.z=Math.PI/2;
       }
       part(new THREE.BoxGeometry(.08,1.65,.8),material(0x333b43),1.5,1.75,1.7);
     }else{
-      const wheelFront=part(new THREE.CylinderGeometry(.43,.43,.18,16),rubber,0,.48,-1.05);wheelFront.rotation.z=Math.PI/2;
+      const wheelFront=part(new THREE.CylinderGeometry(.43,.43,.18,28),rubber,0,.48,-1.05);wheelFront.rotation.z=Math.PI/2;
       const wheelBack=part(new THREE.CylinderGeometry(.43,.43,.18,16),rubber,0,.48,.95);wheelBack.rotation.z=Math.PI/2;
       part(new THREE.BoxGeometry(.38,.48,1.25),paint,0,.95,0);
       part(new THREE.BoxGeometry(.52,.2,.65),material(0x292d34),0,1.27,.35);
@@ -642,7 +675,7 @@ export function createWorld(scene) {
   for(let i=0;i<9;i++){
     const cloud=new THREE.Group();
     for(let j=0;j<4;j++){
-      const puff=new THREE.Mesh(new THREE.SphereGeometry(1.7+(j%2)*.35,24,16),cloudMaterial);
+      const puff=new THREE.Mesh(new THREE.SphereGeometry(1.7+(j%2)*.35,32,24),cloudMaterial);
       puff.position.set((j-1.5)*1.5,Math.sin(j)*.35,Math.cos(j)*.25); cloud.add(puff);
     }
     cloud.position.set(-65+i*17,25+(i%3)*4,-45-(i%2)*22);
