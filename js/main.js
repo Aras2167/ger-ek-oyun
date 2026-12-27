@@ -367,7 +367,6 @@ function updateNeighbors(delta){
         neighbor.mesh.rotation.y=Math.atan2(dx,dz);neighbor.walkPhase+=delta*9;
         const legs=neighbor.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(neighbor.walkPhase)*.45;if(legs[1])legs[1].rotation.x=-Math.sin(neighbor.walkPhase)*.45;
         const arms=neighbor.mesh.userData.walkArms||[];if(arms[0])arms[0].rotation.x=-Math.sin(neighbor.walkPhase)*.34;if(arms[1])arms[1].rotation.x=Math.sin(neighbor.walkPhase)*.34;
-        const arms=neighbor.mesh.userData.walkArms||[];if(arms[0])arms[0].rotation.x=-Math.sin(neighbor.walkPhase)*.34;if(arms[1])arms[1].rotation.x=Math.sin(neighbor.walkPhase)*.34;
         neighbor.mesh.position.y=Math.abs(Math.sin(neighbor.walkPhase*2))*.035;
       }else if(neighbor.waypointIndex<neighbor.route.length-1){neighbor.waypointIndex++;}
       else{
