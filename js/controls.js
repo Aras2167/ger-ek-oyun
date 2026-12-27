@@ -1,7 +1,7 @@
 export function createControls(renderer, playerState) {
   const keys={};
   let joyX=0,joyY=0,running=false,draggingCamera=false,lastX=0,lastY=0;
-  let cameraYaw=0,cameraPitch=.42,cameraDistance=9.5,interactRequested=false;
+  let cameraYaw=0,cameraPitch=.18,cameraDistance=9.5,interactRequested=false,firstPerson=false;
   const activeTouchPoints=new Map();
   let pinchDistance=null;
   addEventListener('keydown',e=>{
@@ -14,6 +14,8 @@ export function createControls(renderer, playerState) {
     if(playerState.onGround){playerState.velocityY=8;playerState.onGround=false;}
   }
   document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+  const viewButton=document.getElementById('viewMode');
+  viewButton.addEventListener('click',()=>{firstPerson=!firstPerson;viewButton.textContent=firstPerson?'3. KİŞİ':'1. KİŞİ';});
   const runButton=document.getElementById('run');
   runButton.addEventListener('pointerdown',e=>{e.preventDefault();running=true;});
   ['pointerup','pointerleave','pointercancel'].forEach(type=>runButton.addEventListener(type,()=>running=false));
@@ -73,7 +75,7 @@ export function createControls(renderer, playerState) {
         e.preventDefault();
         const pts=[...activeTouchPoints.values()];
         const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-        if(pinchDistance!==null)cameraDistance=Math.max(4.5,Math.min(16,cameraDistance-(distance-pinchDistance)*.025));
+        if(pinchDistance!==null)cameraDistance=Math.max(1.15,Math.min(16,cameraDistance-(distance-pinchDistance)*.025));
         pinchDistance=distance;
         return;
       }
@@ -96,7 +98,7 @@ export function createControls(renderer, playerState) {
   }
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();
-    cameraDistance=Math.max(4.5,Math.min(16,cameraDistance+Math.sign(e.deltaY)*.8));
+    cameraDistance=Math.max(1.15,Math.min(16,cameraDistance+Math.sign(e.deltaY)*.8));
   },{passive:false});
   document.addEventListener('pointerdown',beginCameraDrag,{capture:true,passive:false});
   document.addEventListener('pointermove',moveCameraDrag,{capture:true,passive:false});
@@ -105,7 +107,7 @@ export function createControls(renderer, playerState) {
   addEventListener('blur',()=>stopDrag());
 
   return {
-    getCamera(){return {yaw:cameraYaw,pitch:cameraPitch,distance:cameraDistance};},
+    getCamera(){return {yaw:cameraYaw,pitch:cameraPitch,distance:cameraDistance,firstPerson};},
     consumeInteract(){const requested=interactRequested;interactRequested=false;return requested;},
     getMovement(){
       return {
