@@ -71,7 +71,8 @@ const groceryPool=['Ekmek','Süt','Yumurta','Elma','Peynir','Domates','Makarna',
 const prices={Ekmek:18,Süt:32,Yumurta:45,Elma:12,Peynir:58,Domates:16,Makarna:28,Pirinç:35,Muz:14,Su:10,Yoğurt:30,Patates:15,Salatalık:13,Portakal:17,Poşet:2};
 const units={Ekmek:'adet',Süt:'şişe',Yumurta:'adet',Elma:'kg',Peynir:'kg',Domates:'kg',Makarna:'paket',Pirinç:'kg',Muz:'kg',Su:'şişe',Yoğurt:'adet',Patates:'kg',Salatalık:'kg',Portakal:'kg',Poşet:'adet'};
 const basket={};const purchasedCounts={};
-let budget=0,totalSpent=0,wallet=0;\nlet jobWorking=false;
+let budget=0,totalSpent=0,wallet=0;
+let jobWorking=false;
 function createShoppingList(){
   const items=[...groceryPool];
   for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
