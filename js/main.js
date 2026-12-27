@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=29';
+import { createWorld } from './world.js?v=30';
 import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=12';
 import { createControls } from './controls.js?v=8';
 import { updateCamera } from './camera.js?v=6';
@@ -10,7 +10,7 @@ scene.fog=new THREE.Fog(0x91d7f5,65,155);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2.25));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -21,7 +21,7 @@ document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdff6ff,0x65794d,2));
 const sunlight=new THREE.DirectionalLight(0xfff1d2,2.7);
 sunlight.position.set(-35,55,28);sunlight.castShadow=true;
-sunlight.shadow.mapSize.set(3072,3072);
+sunlight.shadow.mapSize.set(innerWidth<700?2048:4096,innerWidth<700?2048:4096);
 sunlight.shadow.camera.left=-75;sunlight.shadow.camera.right=75;
 sunlight.shadow.camera.top=75;sunlight.shadow.camera.bottom=-75;sunlight.shadow.bias=-.00025;scene.add(sunlight);
 
@@ -150,6 +150,8 @@ function updateInteraction(){
     const cashierDistance=Math.hypot(p.x-marketInterior.cashierX,p.z-marketInterior.cashierZ);
     if(cashierDistance<2.5)setInteraction('cashier',questState==='shopping'?'KASAYA GİT / ÖDE':'KASİYERLE KONUŞ');
   }else{
+    const nearbyNeighbor=(scene.userData.neighbors||[]).find(n=>n.mesh.visible&&n.phase==='home'&&Math.hypot(p.x-n.mesh.position.x,p.z-n.mesh.position.z)<3.2);
+    if(nearbyNeighbor)setInteraction('neighbor','KOMŞUYLA KONUŞ',nearbyNeighbor);
     if(Math.hypot(p.x-marketInterior.entryX,p.z-marketInterior.entryZ)<3.4)setInteraction('marketEnter','MARKETE GİR');
     if(Math.hypot(p.x-8,p.z+3.4)<4.5)setInteraction('homeEnter','EVE GİR');
   }
@@ -205,6 +207,9 @@ function interact(){
   }else if(mode==='homeExit'){
     playerState.player.position.set(8,.5,-3.1);
     insideHouse=false;
+  }else if(mode==='neighbor'&&targetItem){
+    const neighborName=targetItem.id==='neighborA'?'Ayşe':targetItem.id==='neighborB'?'Mehmet':'Zeynep';
+    showDialogue(neighborName+': Merhaba! Birazdan markete gidip alışveriş yapacağım. Sen de uğrarsan içeride görüşürüz.');
   }else if(mode==='marketEnter'){
     // Kapı paneli çarpışmayı korur; etkileşim oyuncuyu marketin içine geçirir.
     playerState.player.position.set(marketInterior.doorX,0,marketInterior.doorZ-2.8);
@@ -331,6 +336,59 @@ function updateFamily(delta){
   }
 }
 
+function updateNeighbors(delta){
+  const entry=marketInterior.entryX===undefined?{x:-13.4,z:7}: {x:marketInterior.entryX,z:marketInterior.entryZ};
+  for(const neighbor of scene.userData.neighbors||[]){
+    neighbor.timer-=delta;
+    if(neighbor.phase==='home'){
+      if(neighbor.timer<=0){neighbor.phase='toMarket';neighbor.waypointIndex=1;neighbor.mesh.visible=true;}
+      else continue;
+    }
+    if(neighbor.phase==='toMarket'){
+      const target=neighbor.route[neighbor.waypointIndex];
+      const dx=target[0]-neighbor.mesh.position.x,dz=target[1]-neighbor.mesh.position.z,distance=Math.hypot(dx,dz);
+      if(distance>.12){
+        const step=Math.min(distance,neighbor.speed*delta);
+        neighbor.mesh.position.x+=dx/distance*step;neighbor.mesh.position.z+=dz/distance*step;
+        neighbor.mesh.rotation.y=Math.atan2(dx,dz);neighbor.walkPhase+=delta*9;
+        const legs=neighbor.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(neighbor.walkPhase)*.45;if(legs[1])legs[1].rotation.x=-Math.sin(neighbor.walkPhase)*.45;
+        neighbor.mesh.position.y=Math.abs(Math.sin(neighbor.walkPhase*2))*.035;
+      }else if(neighbor.waypointIndex<neighbor.route.length-1){neighbor.waypointIndex++;}
+      else{
+        neighbor.phase='shopping';neighbor.timer=13+Math.random()*9;neighbor.shopIndex=0;
+        neighbor.mesh.position.set(596+Math.random()*8,0,505+Math.random()*2);
+      }
+    }else if(neighbor.phase==='shopping'){
+      const route=neighbor.shoppingRoute,target=route[neighbor.shopIndex];
+      if(target){
+        const dx=target[0]-neighbor.mesh.position.x,dz=target[1]-neighbor.mesh.position.z,distance=Math.hypot(dx,dz);
+        if(distance>.12){
+          const step=Math.min(distance,neighbor.speed*delta);neighbor.mesh.position.x+=dx/distance*step;neighbor.mesh.position.z+=dz/distance*step;
+          neighbor.mesh.rotation.y=Math.atan2(dx,dz);neighbor.walkPhase+=delta*8;
+          const legs=neighbor.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(neighbor.walkPhase)*.4;if(legs[1])legs[1].rotation.x=-Math.sin(neighbor.walkPhase)*.4;
+        }else neighbor.shopIndex=(neighbor.shopIndex+1)%route.length;
+      }
+      if(neighbor.timer<=0){
+        neighbor.phase='returning';neighbor.waypointIndex=neighbor.route.length-1;
+        neighbor.mesh.position.set(entry.x,0,entry.z);
+      }
+    }else if(neighbor.phase==='returning'){
+      const target=neighbor.route[neighbor.waypointIndex];
+      const dx=target[0]-neighbor.mesh.position.x,dz=target[1]-neighbor.mesh.position.z,distance=Math.hypot(dx,dz);
+      if(distance>.12){
+        const step=Math.min(distance,neighbor.speed*delta);neighbor.mesh.position.x+=dx/distance*step;neighbor.mesh.position.z+=dz/distance*step;
+        neighbor.mesh.rotation.y=Math.atan2(dx,dz);neighbor.walkPhase+=delta*9;
+        const legs=neighbor.mesh.userData.walkLegs||[];if(legs[0])legs[0].rotation.x=Math.sin(neighbor.walkPhase)*.45;if(legs[1])legs[1].rotation.x=-Math.sin(neighbor.walkPhase)*.45;
+      }else if(neighbor.waypointIndex>0){neighbor.waypointIndex--;}
+      else{
+        neighbor.phase='home';neighbor.timer=22+Math.random()*16;
+        neighbor.mesh.position.set(neighbor.home[0],0,neighbor.home[1]);
+        neighbor.mesh.visible=true;
+      }
+    }
+  }
+}
+
 function updateMarketCustomers(delta){
   for(const customer of scene.userData.marketCustomers||[]){
     const [tx,tz]=customer.waypoints[customer.waypointIndex];
@@ -364,6 +422,11 @@ function animate(){
       actorColliders.push({type:'circle',x:customer.mesh.position.x,z:customer.mesh.position.z,radius:.44});
     }
   }
+  for(const neighbor of scene.userData.neighbors||[]){
+    const atMarket=neighbor.phase==='shopping';
+    const inCurrentArea=neighbor.mesh.visible&&((insideMarket&&atMarket)||(!insideMarket&&!insideHouse&&!atMarket));
+    if(inCurrentArea)actorColliders.push({type:'circle',x:neighbor.mesh.position.x,z:neighbor.mesh.position.z,radius:.43});
+  }
   if(insideMarket&&scene.userData.cashier){
     const cashier=scene.userData.cashier;
     actorColliders.push({type:'circle',x:cashier.position.x,z:cashier.position.z,radius:.44});
@@ -372,6 +435,7 @@ function animate(){
   updatePlayer(playerState,movement,controls.getCamera().yaw,delta,worldColliders.concat(actorColliders),insideHouse||insideMarket?0:.5);
   if(insideHouse)updateFamily(delta);
   if(insideMarket)updateMarketCustomers(delta);
+  updateNeighbors(delta);
   updateInteraction();
   if(controls.consumeInteract())interact();
   updateCamera(camera,playerState.player,controls,delta);
