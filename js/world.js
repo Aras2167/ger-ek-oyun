@@ -436,7 +436,7 @@ export function createWorld(scene) {
     const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),material(0xffe2a6));bulb.position.set(data.x+4,2.6,data.z+2);scene.add(bulb);
 
     const hairStyles=['long','parted','curly'];
-    const person=createHumanoid({shirtColor:data.shirt,pantsColor:[0x34465b,0x51463e,0x354d3d][index],skinColor:[0xe9b995,0xd9a47f,0xf0c49b][index],hairColor:data.hair,hairStyle:hairStyles[index],scale:1.28});
+    const person=createHumanoid({shirtColor:data.shirt,pantsColor:[0x34465b,0x51463e,0x354d3d][index],skinColor:[0xe9b995,0xd9a47f,0xf0c49b][index],hairColor:data.hair,hairStyle:hairStyles[index],scale:1.0});
     const shoppingBag=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.28),material(0xd6b87a));shoppingBag.position.set(.42,.72,.12);person.add(shoppingBag);
     person.position.set(data.x,0,data.z+4.8);scene.add(person);
     const route=[[data.x,data.z+4.8],[data.x*.55-3,data.z*.35+7],[ -9,11],[-13.4,7]];
