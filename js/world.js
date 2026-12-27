@@ -48,12 +48,12 @@ export function createWorld(scene) {
   const sea = new THREE.Mesh(new THREE.CircleGeometry(230,64), new THREE.MeshStandardMaterial({color:0x45a9c2,roughness:.35}));
   sea.rotation.x = -Math.PI/2; sea.position.y = -5.25; scene.add(sea);
   const island = new THREE.Mesh(new THREE.CylinderGeometry(73,78,6,128,2),grass);
-  island.position.y=-2.5; island.receiveShadow=true; scene.add(island);
+  island.position.y=-3; island.receiveShadow=true; scene.add(island);
   const beach = new THREE.Mesh(new THREE.CylinderGeometry(75,79,1.5,128,2),sand);
   beach.position.y=-4.1; beach.receiveShadow=true; scene.add(beach);
   // Güvenli başlangıç alanı: oyuncunun doğduğu merkezde düz ve görünür zemin.
   const spawnPad=new THREE.Mesh(new THREE.CircleGeometry(8,32),grassLight);
-  spawnPad.rotation.x=-Math.PI/2;spawnPad.position.set(0,.505,0);spawnPad.receiveShadow=true;scene.add(spawnPad);
+  spawnPad.rotation.x=-Math.PI/2;spawnPad.position.set(0,.005,0);spawnPad.receiveShadow=true;scene.add(spawnPad);
 
   // Araç yollarının ve görüş alanının açık kalması için çevredeki büyük yeşil tepeler kaldırıldı.
 
