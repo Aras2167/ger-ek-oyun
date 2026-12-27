@@ -21,7 +21,7 @@ export function createPlayer(scene) {
   }
   player.position.y=.5;
   scene.add(player);
-  return { player, body, head, hair, legs, feet, velocityY:0, onGround:true, seated:false, activity:null };
+  return { player, body, head, hair, legs, feet, velocityY:0, onGround:true, seated:false, crouching:false, activity:null };
 }
 
 export function setPlayerSeated(state,seated){
@@ -45,6 +45,8 @@ export function setPlayerSeated(state,seated){
 
 export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groundY=0) {
   const {player,legs}=state;
+  state.crouching=!!input.crouching;
+  player.scale.y=state.crouching?.68:1;
   const length=Math.hypot(input.x,input.forward);
   let moveX=0,moveZ=0;
   if(length>.05){
@@ -52,7 +54,7 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groun
     const cos=Math.cos(cameraYaw), sin=Math.sin(cameraYaw);
     moveX=ix*cos-iz*sin; moveZ=-ix*sin-iz*cos;
   }
-  const speed=input.running?10:6;
+  const speed=state.crouching?2.8:(input.running?10:6);
   if(length>.05){
     const totalX=moveX*speed*delta, totalZ=moveZ*speed*delta;
     const radius=.4;
