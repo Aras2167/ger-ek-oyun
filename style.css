@@ -46,3 +46,6 @@ canvas:active{cursor:grabbing}
 #crosshair span{position:absolute;left:50%;top:50%;display:block;background:#fff;border:1px solid #161616;border-radius:1px;transform:translate(-50%,-50%)}
 #crosshair span:first-child{width:25px;height:2px}
 #crosshair span:last-child{width:2px;height:25px}
+
+#crouch{position:fixed;right:164px;bottom:34px;display:grid;place-items:center;width:58px;height:58px;padding:8px;border:2px solid #ffffffee;border-radius:50%;background:#80602ddd;color:#fff;font-size:11px;font-weight:900;z-index:3;box-shadow:0 4px 14px #1235;touch-action:none}
+#crouch:active{background:#a67a3b}
