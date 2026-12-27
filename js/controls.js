@@ -15,7 +15,8 @@ export function createControls(renderer, playerState) {
   }
   document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
   const viewButton=document.getElementById('viewMode');
-  viewButton.addEventListener('click',()=>{firstPerson=!firstPerson;viewButton.textContent=firstPerson?'3. KİŞİ':'1. KİŞİ';});
+  viewButton.textContent='3. KİŞİ';
+  viewButton.addEventListener('click',()=>{firstPerson=!firstPerson;viewButton.textContent=firstPerson?'1. KİŞİ':'3. KİŞİ';});
   const runButton=document.getElementById('run');
   runButton.addEventListener('pointerdown',e=>{e.preventDefault();running=true;});
   ['pointerup','pointerleave','pointercancel'].forEach(type=>runButton.addEventListener(type,()=>running=false));
@@ -46,7 +47,7 @@ export function createControls(renderer, playerState) {
   // prevent the game surface from receiving camera drag movements.
   let cameraPointerId=null;
   function isControlElement(target){
-    return !!(target && target.closest && target.closest('#joy,#run,#jump,#interact'));
+    return !!(target && target.closest && target.closest('#joy,#run,#jump,#interact,#viewMode'));
   }
   function beginCameraDrag(e){
     const touch=e.pointerType==='touch';
@@ -85,7 +86,7 @@ export function createControls(renderer, playerState) {
     const dx=e.clientX-lastX,dy=e.clientY-lastY;
     lastX=e.clientX;lastY=e.clientY;
     cameraYaw-=dx*.012;
-    cameraPitch=Math.max(.12,Math.min(1.12,cameraPitch+dy*.008));
+    cameraPitch=Math.max(-.35,Math.min(.85,cameraPitch-dy*.008));
   }
   function stopDrag(e){
     if(e&&e.pointerType==='touch'){
