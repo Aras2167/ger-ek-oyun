@@ -70,6 +70,16 @@ export function createControls(renderer, playerState) {
     lastY=e.clientY;
   }
   function moveCameraDrag(e){
+    // First-person desktop look: move the mouse over the game to look around,
+    // without holding a mouse button. Third-person keeps right-button dragging.
+    if(firstPerson&&e.pointerType==='mouse'&&canvas.matches(':hover')&&!isControlElement(e.target)){
+      const dx=e.movementX||0,dy=e.movementY||0;
+      if(dx||dy){
+        cameraYaw-=dx*.012;
+        cameraPitch=Math.max(-.35,Math.min(.85,cameraPitch-dy*.008));
+      }
+      return;
+    }
     if(e.pointerType==='touch'&&activeTouchPoints.has(e.pointerId)){
       activeTouchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(activeTouchPoints.size>=2){
