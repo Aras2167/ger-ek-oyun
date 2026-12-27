@@ -6,22 +6,23 @@ export function createPlayer(scene) {
   const pants = new THREE.MeshStandardMaterial({color:0x27334b});
   const skin = new THREE.MeshStandardMaterial({color:0xf0c49b});
   const shoe = new THREE.MeshStandardMaterial({color:0x292b32});
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.38,.82,8,20),shirt);
-  body.position.y=1.22; body.castShadow=true; player.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.38,24,18),skin);
+  // Daha ince gövde: bel hizasından itibaren bacaklar ve ayakkabılar net görünür.
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.31,.82,8,24),shirt);
+  body.position.y=1.25; body.castShadow=true; player.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.36,28,20),skin);
   head.position.y=2.05; head.castShadow=true; player.add(head);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(.39,24,16,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x493329}));
-  hair.position.y=2.18; hair.castShadow=true; player.add(hair);
+  hair.position.y=2.18; hair.scale.set(.96,1,.96); hair.castShadow=true; player.add(hair);
   const legs=[],feet=[],arms=[];
   for(const side of [-1,1]){
-    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,6,14),shirt);
-    arm.position.set(side*.46,1.2,0);arm.rotation.z=-side*.12;arm.castShadow=true;player.add(arm);arms.push(arm);
+    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.46,8,16),shirt);
+    arm.position.set(side*.39,1.2,0);arm.rotation.z=-side*.12;arm.castShadow=true;player.add(arm);arms.push(arm);
   }
-  for(const x of [-.22,.22]){
-    const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.58,6,12),pants);
+  for(const x of [-.17,.17]){
+    const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.64,8,16),pants);
     leg.position.set(x,.43,0); leg.castShadow=true; player.add(leg); legs.push(leg);
-    const foot=new THREE.Mesh(new THREE.BoxGeometry(.23,.16,.4),shoe);
-    foot.position.set(x,.13,.13); foot.castShadow=true; player.add(foot); feet.push(foot);
+    const foot=new THREE.Mesh(new THREE.BoxGeometry(.25,.17,.43),shoe);
+    foot.position.set(x,.12,.17); foot.castShadow=true; player.add(foot); feet.push(foot);
   }
   player.position.set(0,.56,0);
   scene.add(player);
@@ -40,11 +41,11 @@ export function setPlayerSeated(state,seated){
     feet.forEach(foot=>foot.rotation.x=-Math.PI/2);
   }else{
     body.position.set(0,1.22,0);body.rotation.set(0,0,0);
-    arms?.forEach((arm,i)=>{arm.position.set(i===0?-.46:.46,1.2,0);arm.rotation.set(0,0,i===0 ? .12 : -.12);});
+    arms?.forEach((arm,i)=>{arm.position.set(i===0?-.39:.39,1.2,0);arm.rotation.set(0,0,i===0 ? .12 : -.12);});
     head.position.set(0,2.05,0);hair.position.set(0,2.18,0);
-    legs[0].position.set(-.22,.43,0);legs[1].position.set(.22,.43,0);
+    legs[0].position.set(-.17,.43,0);legs[1].position.set(.17,.43,0);
     legs.forEach(leg=>leg.rotation.set(0,0,0));
-    feet[0].position.set(-.22,.13,.13);feet[1].position.set(.22,.13,.13);
+    feet[0].position.set(-.17,.12,.17);feet[1].position.set(.17,.12,.17);
     feet.forEach(foot=>foot.rotation.set(0,0,0));
   }
 }
