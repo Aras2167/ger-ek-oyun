@@ -331,6 +331,25 @@ function updateFamily(delta){
   }
 }
 
+function updateMarketCustomers(delta){
+  for(const customer of scene.userData.marketCustomers||[]){
+    const [tx,tz]=customer.waypoints[customer.waypointIndex];
+    const dx=tx-customer.mesh.position.x,dz=tz-customer.mesh.position.z;
+    const distance=Math.hypot(dx,dz);
+    if(distance>.08){
+      const step=Math.min(distance,customer.speed*delta);
+      customer.mesh.position.x+=dx/distance*step;
+      customer.mesh.position.z+=dz/distance*step;
+      customer.mesh.rotation.y=Math.atan2(dx,dz);
+      customer.phase+=delta*8;
+      customer.mesh.position.y=Math.abs(Math.sin(customer.phase))*.025;
+    }else{
+      customer.waypointIndex=(customer.waypointIndex+1)%customer.waypoints.length;
+      customer.mesh.position.y=0;
+    }
+  }
+}
+
 function animate(){
   requestAnimationFrame(animate);
   const delta=Math.min(clock.getDelta(),.04);
@@ -340,6 +359,11 @@ function animate(){
       actorColliders.push({type:'circle',x:actor.mesh.position.x,z:actor.mesh.position.z,radius:.44});
     }
   }
+  if(insideMarket){
+    for(const customer of scene.userData.marketCustomers||[]){
+      actorColliders.push({type:'circle',x:customer.mesh.position.x,z:customer.mesh.position.z,radius:.44});
+    }
+  }
   if(insideMarket&&scene.userData.cashier){
     const cashier=scene.userData.cashier;
     actorColliders.push({type:'circle',x:cashier.position.x,z:cashier.position.z,radius:.44});
@@ -347,6 +371,7 @@ function animate(){
   const movement=playerState.seated?{x:0,forward:0,running:false}:controls.getMovement();
   updatePlayer(playerState,movement,controls.getCamera().yaw,delta,worldColliders.concat(actorColliders),insideHouse||insideMarket?0:.5);
   if(insideHouse)updateFamily(delta);
+  if(insideMarket)updateMarketCustomers(delta);
   updateInteraction();
   if(controls.consumeInteract())interact();
   updateCamera(camera,playerState.player,controls,delta);
