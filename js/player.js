@@ -24,7 +24,7 @@ export function createPlayer(scene) {
     const foot=new THREE.Mesh(new THREE.BoxGeometry(.25,.17,.43),shoe);
     foot.position.set(x,.12,.17); foot.castShadow=true; player.add(foot); feet.push(foot);
   }
-  player.position.set(0,.56,0);
+  player.position.set(0,0,0);
   scene.add(player);
   return { player, body, head, hair, legs, feet, arms, velocityY:0, onGround:true, seated:false, crouching:false, activity:null };
 }
