@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#91d7f5">
   <title>Open World 3D</title>
-  <link rel="stylesheet" href="./style.css?v=21">
+  <link rel="stylesheet" href="./style.css?v=22">
 </head>
 <body>
   <button id="viewMode" type="button" aria-label="Bakış açısını değiştir">3. KİŞİ</button>
   <div id="crosshair" hidden aria-hidden="true"><span></span><span></span></div>
   <div id="joy"><div id="stick"></div></div>
   <button id="run" aria-label="Koş" title="Koş"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="29" cy="7" r="4" fill="currentColor"/><path d="M23 15l8 5 7-1M24 16l-7 9-8 2M30 20l-3 10 8 6M27 30l-11 2-6 9M17 25l8 4-2 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="crouch" aria-label="Eğil" title="Eğil">EĞİL</button>
   <button id="jump" aria-label="Zıpla" title="Zıpla"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="8" r="4" fill="currentColor"/><path d="M24 14v13M24 18l-12-8M24 18l12-8M24 27l-11 10M24 27l11 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="interact" hidden>EVE GİR</button>
   <div id="moneyDisplay" aria-label="Cüzdan">₺ 0</div>
   <div id="questPanel" hidden><div id="questText"></div></div>
   <div id="dialogue" hidden></div>
   <section id="activityPanel" hidden aria-live="polite"><div class="activityTop"><div><strong id="activityTitle">EV AKTİVİTESİ</strong><small id="activityHint">Eğlence zamanı</small></div><button id="activityClose" type="button">KAPAT</button></div><canvas id="miniGameCanvas" width="640" height="360" aria-label="Yıldız yakalama mini oyunu"></canvas><div id="activityInfo"><span id="activityScore">Puan: 0</span><span id="activityTime">Süre: 30</span></div><div id="tvControls" hidden><button data-channel="0">HABER</button><button data-channel="1">DOĞA</button><button data-channel="2">ÇİZGİ FİLM</button></div><div id="activityResult" hidden></div></section>
-  <script type="module" src="./js/main.js?v=40"></script>
+  <script type="module" src="./js/main.js?v=41"></script>
 </body>
 </html>
