@@ -99,7 +99,7 @@ export function createControls(renderer, playerState) {
       const dx=e.movementX||0,dy=e.movementY||0;
       if(dx||dy){
         cameraYaw-=dx*.012;
-        cameraPitch=Math.max(-.35,Math.min(.85,cameraPitch-dy*.008));
+        cameraPitch=Math.max(-.35,Math.min(.85,cameraPitch+(firstPerson?-dy:dy)*.008));
       }
       return;
     }
