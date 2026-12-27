@@ -280,39 +280,24 @@ export function createWorld(scene) {
   colliders.push({type:'rect',minX:shopX-2.55,maxX:shopX+2.55,minZ:shopZ-13.65,maxZ:shopZ-11.35});
   const tillTop=new THREE.Mesh(new THREE.BoxGeometry(4.9,.15,2.1),material(0x4c3428));tillTop.position.set(shopX,1.28,shopZ-12.5);scene.add(tillTop);
   const tillScreen=new THREE.Mesh(new THREE.BoxGeometry(.8,.6,.12),material(0x263b43));tillScreen.position.set(shopX-1,1.65,shopZ-12.7);scene.add(tillScreen);
-  const cashier=new THREE.Group();
-  const cashierBody=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),material(0x3b7c9d));cashierBody.position.y=1.1;cashier.add(cashierBody);
-  const cashierHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),material(0xe9b995));cashierHead.position.y=2;cashier.add(cashierHead);
+  const cashier=createHumanoid({shirtColor:0x3b7c9d,pantsColor:0x26384b,skinColor:0xe9b995,hairColor:0x302923,hairStyle:'short'});
   cashier.position.set(shopX,0,shopZ-10.5);cashier.rotation.y=Math.PI;scene.add(cashier);
   scene.userData.cashier=cashier;
 
   // Market müşterileri: rafların arasında dolaşan, farklı görünümlü üç müşteri.
   const marketCustomers=[];
-  const createCustomer=(id,shirtColor,hairColor,start,waypoints,speed)=>{
-    const customer=new THREE.Group();
-    const shirt=material(shirtColor),pants=material(0x34465b),skin=material(0xe7b995),hair=material(hairColor);
-    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.72,4,8),shirt);
-    body.position.y=1.02;body.castShadow=true;customer.add(body);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),skin);
-    head.position.y=1.78;head.castShadow=true;customer.add(head);
-    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8,0,Math.PI*2,0,Math.PI*.55),hair);
-    hairCap.position.set(0,1.88,0);customer.add(hairCap);
-    for(const side of [-1,1]){
-      const leg=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.55,8),pants);
-      leg.position.set(side*.14,.34,0);leg.castShadow=true;customer.add(leg);
-    }
+  const createCustomer=(id,shirtColor,hairColor,start,waypoints,speed,hairStyle='short',skinColor=0xe7b995)=>{
+    const customer=createHumanoid({shirtColor,pantsColor:0x34465b,skinColor,hairColor,hairStyle});
     const basket=new THREE.Group();
-    const basketBody=new THREE.Mesh(new THREE.BoxGeometry(.42,.28,.34),material(0xb98248));
-    basketBody.position.y=.55;basket.add(basketBody);
-    const handle=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,6,12,Math.PI),material(0x68432d));
-    handle.rotation.z=Math.PI;handle.position.y=.72;basket.add(handle);
+    const basketBody=new THREE.Mesh(new THREE.BoxGeometry(.42,.28,.34),material(0xb98248));basketBody.position.y=.55;basket.add(basketBody);
+    const handle=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,6,12,Math.PI),material(0x68432d));handle.rotation.z=Math.PI;handle.position.y=.72;basket.add(handle);
     basket.position.set(.42,.0,.12);customer.add(basket);
     customer.position.set(start[0],0,start[1]);scene.add(customer);
     marketCustomers.push({id,mesh:customer,waypoints,speed,waypointIndex:0,phase:Math.random()*6});
   };
-  createCustomer('shopper1',0x477fa8,0x49352b,[595,496],[[595,496],[595,503],[596,507],[595,501]],.72);
-  createCustomer('shopper2',0x9a6548,0x252525,[605,504],[[605,504],[605,497],[604,493],[605,500]],.62);
-  createCustomer('shopper3',0x6c9256,0x6b4934,[600,507],[[600,507],[602,505],[602,499],[600,502]],.55);
+  createCustomer('shopper1',0x477fa8,0x49352b,[595,496],[[595,496],[595,503],[596,507],[595,501]],.72,'parted',0xe7b995);
+  createCustomer('shopper2',0x9a6548,0x252525,[605,504],[[605,504],[605,497],[604,493],[605,500]],.62,'curly',0xd9a47f);
+  createCustomer('shopper3',0x6c9256,0x6b4934,[600,507],[[600,507],[602,505],[602,499],[600,502]],.55,'long',0xf0c49b);
   scene.userData.marketCustomers=marketCustomers;
   const shopLight=new THREE.PointLight(0xffe2b0,190,55,2);shopLight.position.set(shopX,6,shopZ);scene.add(shopLight);
   const shopLamp=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),material(0xffe6b3));shopLamp.position.set(shopX,6.65,shopZ);scene.add(shopLamp);
@@ -449,12 +434,8 @@ export function createWorld(scene) {
     const lampPost=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,2.5,7),trim);lampPost.position.set(data.x+4,1.25,data.z+2);scene.add(lampPost);
     const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),material(0xffe2a6));bulb.position.set(data.x+4,2.6,data.z+2);scene.add(bulb);
 
-    const person=new THREE.Group(),skin=material(0xe9b995),shirt=material(data.shirt),pants=material(0x34465b),hair=material(data.hair);
-    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.76,5,10),shirt);body.position.y=1.04;body.castShadow=true;person.add(body);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.29,14,12),skin);head.position.y=1.82;head.castShadow=true;person.add(head);
-    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8,0,Math.PI*2,0,Math.PI*.58),hair);hairCap.position.y=1.94;person.add(hairCap);
-    const legs=[];
-    for(const lx of [-.15,.15]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.11,.12,.58,9),pants);leg.position.set(lx,.32,0);person.add(leg);legs.push(leg);}
+    const hairStyles=['long','parted','curly'];
+    const person=createHumanoid({shirtColor:data.shirt,pantsColor:[0x34465b,0x51463e,0x354d3d][index],skinColor:[0xe9b995,0xd9a47f,0xf0c49b][index],hairColor:data.hair,hairStyle:hairStyles[index]});
     const shoppingBag=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.28),material(0xd6b87a));shoppingBag.position.set(.42,.72,.12);person.add(shoppingBag);
     person.userData.walkLegs=legs;person.position.set(data.x,data.z*0,data.z+4.8);scene.add(person);
     const route=[[data.x,data.z+4.8],[data.x*.55-3,data.z*.35+7],[ -9,11],[-13.4,7]];
@@ -566,45 +547,69 @@ export function createWorld(scene) {
   const shelf=new THREE.Mesh(new THREE.BoxGeometry(5,4,.8),interiorTrim);
   shelf.position.set(interiorX-13,2,interiorZ+5); scene.add(shelf);
 
-  // Anne karakteri: evin içinde oyuncuyu market görevine yönlendirir.
-  const mom=new THREE.Group();
-  const momSkin=material(0xe9b995), momHair=material(0x49352d), momClothes=material(0x8b6bb0), momApron=material(0xf0dfc4);
-  const momBody=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,4,8),momClothes);
-  momBody.position.y=1.15; momBody.castShadow=true; mom.add(momBody);
-  const momHead=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),momSkin);
-  momHead.position.y=2.05; momHead.castShadow=true; mom.add(momHead);
-  const momHairCap=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8,0,Math.PI*2,0,Math.PI*.72),momHair);
-  momHairCap.position.y=2.18; mom.add(momHairCap);
-  const apronMesh=new THREE.Mesh(new THREE.BoxGeometry(.62,.85,.12),momApron);
-  apronMesh.position.set(0,1.12,.43); mom.add(apronMesh);
-  const momLegs=[];
-  for(const x of [-.2,.2]){
-    const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.55,.22),darkWood);
-    leg.position.set(x,.32,0); mom.add(leg);momLegs.push(leg);
+  // Ortak ayrıntılı NPC modeli: yüz, saç, kollar, eller, bacaklar ve ayakkabılar.
+  function createHumanoid({shirtColor=0x477fa8,pantsColor=0x34465b,skinColor=0xe9b995,hairColor=0x49352b,hairStyle='short',scale=1,apronColor=null}={}){
+    const person=new THREE.Group();
+    const shirt=material(shirtColor),pants=material(pantsColor),skin=material(skinColor),hair=material(hairColor),shoe=material(0x292b32),whiteEye=material(0xf8f4e9),dark=material(0x292522),lip=material(0x8e4f4c);
+    const add=(geo,mat,x,y,z)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;person.add(mesh);return mesh;};
+    const body=add(new THREE.CapsuleGeometry(.34,.76,6,14),shirt,0,1.08,0);
+    const neck=add(new THREE.CylinderGeometry(.105,.12,.2,12),skin,0,1.67,0);
+    const head=add(new THREE.SphereGeometry(.3,24,18),skin,0,1.91,0);
+    // Gözler, kaşlar, burun ve ağız karakterin ön tarafında (+Z).
+    for(const side of [-1,1]){
+      add(new THREE.SphereGeometry(.045,12,10),whiteEye,side*.105,1.96,.265);
+      add(new THREE.SphereGeometry(.022,10,8),dark,side*.105,1.96,.303);
+      const brow=add(new THREE.BoxGeometry(.105,.025,.035),hair,side*.105,2.045,.278);brow.rotation.z=side*.08;
+    }
+    add(new THREE.SphereGeometry(.052,12,10),skin,0,1.88,.302);
+    const mouth=add(new THREE.BoxGeometry(.105,.022,.025),lip,0,1.79,.29);
+    // Saç stilleri birbirinden farklı silüetlere sahip.
+    if(hairStyle==='long'){
+      add(new THREE.SphereGeometry(.315,20,14,0,Math.PI*2,0,Math.PI*.56),hair,0,2.055,-.015);
+      for(const side of [-1,1])add(new THREE.CapsuleGeometry(.075,.42,4,10),hair,side*.265,1.78,-.015);
+    }else if(hairStyle==='bun'){
+      add(new THREE.SphereGeometry(.31,20,14,0,Math.PI*2,0,Math.PI*.58),hair,0,2.055,0);
+      add(new THREE.SphereGeometry(.13,14,10),hair,0,2.29,-.16);
+      add(new THREE.BoxGeometry(.48,.12,.2),hair,0,1.98,-.18);
+    }else if(hairStyle==='curly'){
+      add(new THREE.SphereGeometry(.29,18,14,0,Math.PI*2,0,Math.PI*.52),hair,0,2.07,0);
+      for(let n=0;n<7;n++){const a=n*Math.PI*2/7;add(new THREE.SphereGeometry(.105,10,8),hair,Math.cos(a)*.22,2.05+Math.sin(a)*.07,Math.sin(a)*.2);}
+    }else if(hairStyle==='parted'){
+      add(new THREE.SphereGeometry(.31,20,14,0,Math.PI*2,0,Math.PI*.48),hair,0,2.06,-.015);
+      add(new THREE.SphereGeometry(.17,14,10),hair,-.12,2.12,.12);
+    }else{
+      add(new THREE.SphereGeometry(.31,20,14,0,Math.PI*2,0,Math.PI*.5),hair,0,2.055,-.01);
+      add(new THREE.SphereGeometry(.16,14,10),hair,0,2.12,.18);
+    }
+    const legs=[],arms=[],hands=[],feet=[];
+    for(const side of [-1,1]){
+      const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.43,5,10),pants);leg.position.set(side*.15,.48,0);leg.castShadow=true;person.add(leg);legs.push(leg);
+      const foot=add(new THREE.BoxGeometry(.22,.15,.36),shoe,side*.15,.12,.09);feet.push(foot);
+      const arm=new THREE.Group();arm.position.set(side*.405,1.42,0);
+      const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.36,5,10),shirt);upper.position.y=-.19;upper.castShadow=true;arm.add(upper);
+      const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.3,5,10),skin);forearm.position.y=-.53;forearm.castShadow=true;arm.add(forearm);
+      const hand=new THREE.Mesh(new THREE.SphereGeometry(.095,12,10),skin);hand.position.y=-.72;hand.castShadow=true;arm.add(hand);
+      person.add(arm);arms.push(arm);hands.push(hand);
+    }
+    let apron=null;
+    if(apronColor!==null){apron=add(new THREE.BoxGeometry(.48,.7,.055),material(apronColor),0,1.08,.325);}
+    person.scale.setScalar(scale);
+    person.userData.walkLegs=legs;person.userData.walkArms=arms;person.userData.walkFeet=feet;person.userData.head=head;person.userData.hairStyle=hairStyle;
+    return person;
   }
-  mom.userData.walkLegs=momLegs;
-  mom.position.set(506,0,500); mom.rotation.y=-Math.PI/2; scene.add(mom);
+
+  // Anne karakteri: evin içinde oyuncuyu market görevine yönlendirir.
+  const mom=createHumanoid({shirtColor:0x8b6bb0,pantsColor:0x55465f,skinColor:0xe9b995,hairColor:0x49352d,hairStyle:'bun',apronColor:0xf0dfc4});
+  mom.position.set(506,0,500);mom.rotation.y=-Math.PI/2;scene.add(mom);
 
   // Baba ve kardeş: ev içinde ayrı ayrı konuşulabilen aile üyeleri.
-  function makeFamilyMember(clothesColor,hairColor){
-    const person=new THREE.Group();
-    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.46,.9,4,8),material(clothesColor));
-    body.position.y=1.1;body.castShadow=true;person.add(body);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.36,12,10),momSkin);
-    head.position.y=1.98;head.castShadow=true;person.add(head);
-    const hair=new THREE.Mesh(new THREE.SphereGeometry(.38,10,8,0,Math.PI*2,0,Math.PI*.72),material(hairColor));
-    hair.position.y=2.1;person.add(hair);
-    const legs=[];
-    for(const x of [-.19,.19]){
-      const leg=new THREE.Mesh(new THREE.BoxGeometry(.19,.5,.2),darkWood);
-      leg.position.set(x,.28,0);person.add(leg);legs.push(leg);
-    }
-    person.userData.walkLegs=legs;
+  function makeFamilyMember(clothesColor,hairColor,hairStyle='short',scale=1){
+    const person=createHumanoid({shirtColor:clothesColor,hairColor,skinColor:0xe9b995,hairStyle,scale});
     scene.add(person);return person;
   }
-  const dad=makeFamilyMember(0x477b9d,0x3c3029);
+  const dad=makeFamilyMember(0x477b9d,0x3c3029,'parted');
   dad.position.set(493,0,501);dad.rotation.y=Math.PI/2;
-  const sibling=makeFamilyMember(0xe0a34a,0x593b2b);
+  const sibling=makeFamilyMember(0xe0a34a,0x593b2b,'curly',.82);
   sibling.scale.setScalar(.82);sibling.position.set(511,0,499);sibling.rotation.y=-Math.PI/2;
   scene.userData.familyActors=[
     {id:'mom',mesh:mom,speed:1.25,waypoints:[[506,500],[509,496],[509,491],[505,491],[503,496]]},
