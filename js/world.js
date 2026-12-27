@@ -1,5 +1,4 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export function createWorld(scene) {
   const material = (color, roughness = 1) => new THREE.MeshStandardMaterial({ color, roughness });
@@ -591,8 +590,8 @@ export function createWorld(scene) {
     const group=new THREE.Group(),paint=material(color,.48),windowMat=new THREE.MeshStandardMaterial({color:0x8fc5d5,metalness:.12,roughness:.2});
     const part=(geo,mat,px,py,pz)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(px,py,pz);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;};
     if(kind==='car'){
-      part(new RoundedBoxGeometry(2.25,.72,4.25,5,.18),paint,0,.88,0);
-      part(new RoundedBoxGeometry(1.78,.82,2.05,5,.28),windowMat,0,1.58,-.18);
+      part(new THREE.BoxGeometry(2.25,.72,4.25,5,.18),paint,0,.88,0);
+      part(new THREE.BoxGeometry(1.78,.82,2.05,5,.28),windowMat,0,1.58,-.18);
       part(new THREE.BoxGeometry(2.3,.16,1.05),paint,0,.52,1.55);
       part(new THREE.BoxGeometry(2.3,.16,.85),paint,0,.52,-1.65);
       for(const zz of [-1.38,1.38])for(const xx of [-1.13,1.13]){
@@ -601,7 +600,7 @@ export function createWorld(scene) {
       }
       for(const xx of [-.78,.78])part(new THREE.BoxGeometry(.34,.18,.06),material(0xfff0bd),xx,.92,2.14);
     }else if(kind==='bus'){
-      part(new RoundedBoxGeometry(2.9,2.85,9.2,6,.32),paint,0,1.85,0);
+      part(new THREE.BoxGeometry(2.9,2.85,9.2,6,.32),paint,0,1.85,0);
       part(new THREE.BoxGeometry(2.92,.28,9.25),material(0xe7e5d8),0,.62,0);
       for(const zz of [-3.2,-1.6,0,1.6,3.2])part(new THREE.BoxGeometry(2.94,.9,.12),windowMat,0,2.45,zz);
       for(const zz of [-3.1,3.1])for(const xx of [-1.48,1.48]){
@@ -611,7 +610,7 @@ export function createWorld(scene) {
     }else{
       const wheelFront=part(new THREE.CylinderGeometry(.43,.43,.18,16),rubber,0,.48,-1.05);wheelFront.rotation.z=Math.PI/2;
       const wheelBack=part(new THREE.CylinderGeometry(.43,.43,.18,16),rubber,0,.48,.95);wheelBack.rotation.z=Math.PI/2;
-      part(new RoundedBoxGeometry(.38,.48,1.25,4,.12),paint,0,.95,0);
+      part(new THREE.BoxGeometry(.38,.48,1.25,4,.12),paint,0,.95,0);
       part(new THREE.BoxGeometry(.52,.2,.65),material(0x292d34),0,1.27,.35);
       part(new THREE.BoxGeometry(.1,.7,.1),rim,0,1.35,-.9);
       part(new THREE.BoxGeometry(1.05,.09,.1),rim,0,1.7,-.95);
