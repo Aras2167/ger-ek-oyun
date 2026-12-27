@@ -21,12 +21,7 @@ export function createWorld(scene) {
   const spawnPad=new THREE.Mesh(new THREE.CircleGeometry(8,32),grassLight);
   spawnPad.rotation.x=-Math.PI/2;spawnPad.position.set(0,.505,0);spawnPad.receiveShadow=true;scene.add(spawnPad);
 
-  for(let i=0;i<17;i++){
-    const a=i/13*Math.PI*2, r=38+(i%4)*5;
-    const hill=new THREE.Mesh(new THREE.IcosahedronGeometry(7+(i%4)*1.5,1),i%2?grassLight:grass);
-    hill.scale.set(1.35,.55,1.05); hill.position.set(Math.cos(a)*r,1,Math.sin(a)*r);
-    hill.castShadow=true; hill.receiveShadow=true; scene.add(hill);
-  }
+  // Araç yollarının ve görüş alanının açık kalması için çevredeki büyük yeşil tepeler kaldırıldı.
 
   function addTree(x,z,s=1,variant=0){
     const group=new THREE.Group();
@@ -43,13 +38,15 @@ export function createWorld(scene) {
   }
   for(let i=0;i<112;i++){
     const a=Math.random()*Math.PI*2,r=15+Math.random()*48,x=Math.cos(a)*r,z=Math.sin(a)*r;
-    if(Math.hypot(x-8,z+8)<9 || Math.hypot(x+18,z-10)<7 || Math.hypot(x+12,z+19)<7 || Math.hypot(x-22,z+17)<7 || Math.hypot(x-25,z-12)<7) continue;
+    const roadDx=x-39,roadDz=z-37,roadAlong=roadDx*Math.sin(2.05)+roadDz*Math.cos(2.05),roadAcross=roadDx*Math.cos(2.05)-roadDz*Math.sin(2.05);
+    if(Math.hypot(x-8,z+8)<9 || Math.hypot(x+18,z-10)<7 || Math.hypot(x+12,z+19)<7 || Math.hypot(x-22,z+17)<7 || Math.hypot(x-25,z-12)<7 || (Math.abs(roadAlong)<30&&Math.abs(roadAcross)<7.5)) continue;
     addTree(x,z,.72+Math.random()*.65,i%3===0?1:0);
   }
   for(let i=0;i<42;i++){
     const a=Math.random()*Math.PI*2,r=9+Math.random()*58;
     const rx=Math.cos(a)*r,rz=Math.sin(a)*r;
-    if(Math.hypot(rx+18,rz-10)<6) continue;
+    const roadDx=rx-39,roadDz=rz-37,roadAlong=roadDx*Math.sin(2.05)+roadDz*Math.cos(2.05),roadAcross=roadDx*Math.cos(2.05)-roadDz*Math.sin(2.05);
+    if(Math.hypot(rx+18,rz-10)<6 || (Math.abs(roadAlong)<30&&Math.abs(roadAcross)<7.5)) continue;
     const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.75,0),stone);
     rock.position.set(rx,.05,rz); rock.rotation.set(Math.random(),Math.random(),Math.random());
     rock.scale.y=.65; rock.castShadow=true; scene.add(rock);
