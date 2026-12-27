@@ -57,10 +57,11 @@ export function updatePlayer(state, input, cameraYaw, delta, obstacles=[], groun
   const speed=state.crouching?2.8:(input.running?10:6);
   if(length>.05){
     const totalX=moveX*speed*delta, totalZ=moveZ*speed*delta;
-    const radius=.4;
+    const radius=.28;
     function blocked(x,z){
       for(const obstacle of obstacles){
         if(obstacle.type==='circle'){
+          if(obstacle.jumpable && player.position.y-groundY>=(obstacle.height||.72))continue;
           const dx=x-obstacle.x,dz=z-obstacle.z;
           const min=radius+obstacle.radius;
           const candidateDistance=Math.hypot(dx,dz);
