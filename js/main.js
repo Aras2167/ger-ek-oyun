@@ -74,6 +74,25 @@ const units={Ekmek:'adet',Süt:'şişe',Yumurta:'adet',Elma:'kg',Peynir:'kg',Dom
 const basket={};const purchasedCounts={};
 let budget=0,totalSpent=0,wallet=0;
 let jobWorking=false;
+let activeJob=null;
+const deliveryRoute=[
+  {name:'Ayşe',x:-12,z:-14.4},
+  {name:'Mehmet',x:22,z:-12.4},
+  {name:'Zeynep',x:25,z:16.6}
+];
+function makeParcel(){
+  const group=new THREE.Group();
+  const carton=new THREE.Mesh(new THREE.BoxGeometry(.72,.62,.62),new THREE.MeshStandardMaterial({color:0xb9824d,roughness:.88}));
+  carton.position.y=.42;carton.castShadow=true;carton.receiveShadow=true;group.add(carton);
+  const tape=new THREE.Mesh(new THREE.BoxGeometry(.16,.635,.635),new THREE.MeshStandardMaterial({color:0xe6d5a8,roughness:.8}));
+  tape.position.y=.42;tape.castShadow=true;group.add(tape);
+  const label=new THREE.Mesh(new THREE.BoxGeometry(.25,.18,.012),new THREE.MeshStandardMaterial({color:0xf4eee0,roughness:.9}));
+  label.position.set(0,.47,.316);group.add(label);
+  return group;
+}
+const depotParcel=makeParcel(),carriedParcel=makeParcel();
+scene.add(depotParcel,carriedParcel);
+depotParcel.visible=false;carriedParcel.visible=false;
 function createShoppingList(){
   const items=[...groceryPool];
   for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
@@ -92,8 +111,14 @@ function refreshMoneyDisplay(){moneyDisplay.textContent='₺ '+wallet.toLocaleSt
 function refreshQuestPanel(){
   refreshMoneyDisplay();
   const hasBasket=Object.values(basket).some(qty=>qty>0);
-  const active=questState!=='none'||hasBasket;questPanel.hidden=!active;
+  const active=questState!=='none'||hasBasket||!!activeJob;questPanel.hidden=!active;
   if(!active){questText.textContent='';return;}
+  if(activeJob){
+    const target=deliveryRoute[activeJob.index];
+    const status=activeJob.stage==='pickup'?'İş Merkezi’nden paketi al.':activeJob.stage==='deliver'?(target.name+' adlı komşuya paketi götür.'):activeJob.stage==='return'?'İş Merkezine dön ve vardiyanı tamamla.':'Görev sürüyor.';
+    questText.innerHTML='<strong>KARGO DAĞITIMI</strong><small>İlerleme: '+activeJob.index+'/3 teslimat</small><small>'+status+'</small><small>Her teslimat: ₺60 · Cüzdan: ₺'+wallet+'</small>';
+    return;
+  }
   if(questState==='none'){
     questText.innerHTML='<strong>ALIŞVERİŞ SEPETİ</strong><small>'+basketLabel()+'</small><small>Sepet tutarı: ₺'+basketTotal()+' · Cüzdan: ₺'+wallet+'</small><small>Ödeme için kasaya git.</small>';
     return;
@@ -155,18 +180,50 @@ function updateInteraction(){
     const nearbyNeighbor=(scene.userData.neighbors||[]).find(n=>n.mesh.visible&&n.phase==='home'&&Math.hypot(p.x-n.mesh.position.x,p.z-n.mesh.position.z)<3.2);
     if(nearbyNeighbor)setInteraction('neighbor','KOMŞUYLA KONUŞ',nearbyNeighbor);
     if(Math.hypot(p.x-marketInterior.entryX,p.z-marketInterior.entryZ)<3.4)setInteraction('marketEnter','MARKETE GİR');
-    if(workplace&&!jobWorking&&Math.hypot(p.x-workplace.x,p.z-workplace.z)<4.2)setInteraction('work','İŞ MERKEZİNDE ÇALIŞ');
+    const officeDistance=workplace?Math.hypot(p.x-workplace.x,p.z-workplace.z):Infinity;
+    if(activeJob){
+      if(activeJob.stage==='pickup'&&officeDistance<3.4)setInteraction('jobPickup','KARGO PAKETİNİ AL');
+      else if(activeJob.stage==='deliver'){
+        const target=deliveryRoute[activeJob.index];
+        if(target&&Math.hypot(p.x-target.x,p.z-target.z)<3.2)setInteraction('jobDeliver',target.name.toLocaleUpperCase('tr-TR')+' · KARGOYU TESLİM ET');
+      }else if(activeJob.stage==='return'&&officeDistance<3.4)setInteraction('jobFinish','VARDİYAYI TAMAMLA');
+    }else if(workplace&&officeDistance<4.2)setInteraction('work','İŞ MERKEZİNDE İŞ AL');
     if(Math.hypot(p.x-8,p.z+3.4)<4.5)setInteraction('homeEnter','EVE GİR');
   }
 }
-function startWorkShift(role,reward){
-  if(jobWorking)return;
-  jobWorking=true;setInteraction('','');
-  showDialogue('Çalışıyorsun: '+role+'. 12 saniye sonra vardiyan bitecek.');
-  window.setTimeout(()=>{
-    wallet+=reward;jobWorking=false;refreshQuestPanel();
-    showDialogue('Vardiya tamamlandı! '+role+' karşılığında ₺'+reward+' kazandın. Yeni bakiyen: ₺'+wallet+'.');
-  },12000);
+function startWorkShift(){
+  if(activeJob)return;
+  activeJob={stage:'pickup',index:0};
+  depotParcel.position.set(workplace.x,.02,workplace.z);
+  depotParcel.visible=true;carriedParcel.visible=false;
+  refreshQuestPanel();
+  showDialogue('İş başladı! Önce İş Merkezi’ndeki kargo paketini al. Sonra haritadaki komşu evine götür. Her teslimatta ₺60 kazanacaksın.');
+}
+function pickUpParcel(){
+  if(!activeJob||activeJob.stage!=='pickup')return;
+  depotParcel.visible=false;carriedParcel.visible=true;activeJob.stage='deliver';
+  const target=deliveryRoute[activeJob.index];
+  refreshQuestPanel();
+  showDialogue('Paketi aldın. Şimdi '+target.name+' adlı komşunun evine götür ve kapısının önünde teslim et.');
+}
+function deliverParcel(){
+  if(!activeJob||activeJob.stage!=='deliver')return;
+  const target=deliveryRoute[activeJob.index];
+  wallet+=60;activeJob.index++;carriedParcel.visible=false;
+  if(activeJob.index>=deliveryRoute.length){
+    activeJob.stage='return';
+    showDialogue(target.name+' adlı komşuya paketi teslim ettin. ₺60 kazandın. Üç teslimat da tamamlandı; vardiyanı bitirmek için İş Merkezi’ne dön.');
+  }else{
+    activeJob.stage='pickup';depotParcel.position.set(workplace.x,.02,workplace.z);depotParcel.visible=true;
+    showDialogue(target.name+' adlı komşuya paketi teslim ettin ve ₺60 kazandın. Sıradaki paketi almak için İş Merkezi’ne geri dön.');
+  }
+  refreshQuestPanel();
+}
+function finishWorkShift(){
+  if(!activeJob||activeJob.stage!=='return')return;
+  activeJob=null;depotParcel.visible=false;carriedParcel.visible=false;
+  refreshQuestPanel();
+  showDialogue('Vardiyan tamamlandı! Üç kargo teslimatından toplam ₺180 kazandın. İstersen yeniden iş alabilirsin.');
 }
 function returnBasketItem(name){
   if(!basket[name])return;
@@ -278,12 +335,16 @@ function interact(){
       if(required&&basketCount(name)<=required.quantity)collectedItems.add(name);
     }
   }else if(mode==='work'){
-    if(jobWorking)return;
-    showDialogue('İş Merkezi: Hangi işi yapmak istersin? Her vardiya 12 saniye sürer.',[
-      {label:'Kargo dağıtımı · ₺100',say:'Kargo dağıtımında çalışacağım.',answer:'Görev başladı. Teslimatları tamamla.',action:()=>startWorkShift('Kargo dağıtımı',100)},
-      {label:'Temizlik · ₺120',say:'Temizlik işini seçiyorum.',answer:'Görev başladı. Alanı temizle.',action:()=>startWorkShift('Temizlik',120)},
-      {label:'Raf düzenleme · ₺140',say:'Raf düzenleme işini seçiyorum.',answer:'Görev başladı. Rafları düzenle.',action:()=>startWorkShift('Raf düzenleme',140)}
+    showDialogue('İş Merkezi: Kargo dağıtımı işi hazır. Paketi buradan al, komşulara kendin teslim et. Her teslimat için ₺60 kazanırsın.',[
+      {label:'Kargo dağıtımına başla',say:'Kargo dağıtımını kabul ediyorum.',answer:'İş başladı. İlk paketin burada.',action:()=>startWorkShift()},
+      {label:'Şimdilik değil',say:'Daha sonra geleceğim.',answer:'İş Merkezi: Tamam, istediğin zaman gelebilirsin.'}
     ]);
+  }else if(mode==='jobPickup'){
+    pickUpParcel();
+  }else if(mode==='jobDeliver'){
+    deliverParcel();
+  }else if(mode==='jobFinish'){
+    finishWorkShift();
   }else if(mode==='cashier'){
     const basketEntries=Object.entries(basket).filter(([,qty])=>qty>0);
     if(basketEntries.length){
@@ -488,6 +549,11 @@ function animate(){
   if(insideHouse)updateFamily(delta);
   if(insideMarket)updateMarketCustomers(delta);
   updateNeighbors(delta);
+  if(carriedParcel.visible){
+    const offset=new THREE.Vector3(.52,1.0,.22).applyAxisAngle(new THREE.Vector3(0,1,0),playerState.player.rotation.y);
+    carriedParcel.position.set(playerState.player.position.x+offset.x,playerState.player.position.y+offset.y,playerState.player.position.z+offset.z);
+    carriedParcel.rotation.y=playerState.player.rotation.y;
+  }
   updateInteraction();
   if(controls.consumeInteract())interact();
   updateCamera(camera,playerState.player,controls,delta);
