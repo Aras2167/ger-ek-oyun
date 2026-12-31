@@ -90,6 +90,12 @@ export function createWorld(scene) {
   chairPart(new THREE.BoxGeometry(.18,.65,.85),chairMat,-.56,1.15,0);
   chairPart(new THREE.BoxGeometry(.18,.65,.85),chairMat,.56,1.15,0);
   barberChair.position.set(-43,0,28.5);scene.add(barberChair);
+  const repairBench=new THREE.Group();
+  const benchTop=new THREE.Mesh(new THREE.BoxGeometry(2.6,.18,1.05),material(0x795036));benchTop.position.y=1.05;benchTop.castShadow=true;repairBench.add(benchTop);
+  for(const x of [-1,1])for(const z of [-.36,.36]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,1,.14),material(0x49372c));leg.position.set(x, .5,z);leg.castShadow=true;repairBench.add(leg);}
+  const toolBox=new THREE.Mesh(new THREE.BoxGeometry(.62,.42,.48),material(0x315b83));toolBox.position.set(.72,1.34,0);toolBox.castShadow=true;repairBench.add(toolBox);
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.34,.09,10,24),material(0x20252a));wheel.position.set(-.55,1.42,0);wheel.rotation.y=Math.PI/2;wheel.castShadow=true;repairBench.add(wheel);
+  repairBench.position.set(7,0,-42.1);scene.add(repairBench);
   scene.userData.jobBuildings={postOffice:{x:-42,z:-7.7},barber:{x:-43,z:26.2},workshop:{x:7,z:-45.3}};
 
   // Araç yollarının ve görüş alanının açık kalması için çevredeki büyük yeşil tepeler kaldırıldı.
