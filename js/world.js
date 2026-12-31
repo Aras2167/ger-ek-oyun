@@ -628,7 +628,7 @@ export function createWorld(scene) {
   }
 
   // Anne karakteri: evin içinde oyuncuyu market görevine yönlendirir.
-  const mom=createHumanoid({shirtColor:0x8b6bb0,pantsColor:0x55465f,skinColor:0xe9b995,hairColor:0x49352d,hairStyle:'bun',apronColor:0xf0dfc4});
+  const mom=createHumanoid({shirtColor:0x8b6bb0,pantsColor:0x55465f,skinColor:0xe9b995,hairColor:0x49352d,hairStyle:'parted',apronColor:0xf0dfc4});
   mom.position.set(506,0,500);mom.rotation.y=-Math.PI/2;scene.add(mom);
 
   // Baba ve kardeş: ev içinde ayrı ayrı konuşulabilen aile üyeleri.
