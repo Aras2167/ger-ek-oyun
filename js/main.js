@@ -121,6 +121,9 @@ function refreshQuestPanel(){
     }else if(activeJob.kind==='barber'){
       const steps=['Müşterinin saçını tara.','Saç kesimini yap.','Aynayı müşteriye göster.'];
       questText.innerHTML='<strong>BERBER · MÜŞTERİ</strong><small>Adım: '+activeJob.step+'/3</small><small>'+(steps[activeJob.step]||'İşi tamamla.')+'</small><small>İş bitince kazanç: ₺90 · Cüzdan: ₺'+wallet+'</small>';
+    }else if(activeJob.kind==='workshop'){
+      const steps=['Bisikletin sorununu incele.','Gevşek vidaları sık.','Zinciri kontrol et.','Tamiri test et.'];
+      questText.innerHTML='<strong>ATÖLYE · TAMİR</strong><small>Adım: '+activeJob.step+'/4</small><small>'+(steps[activeJob.step]||'İşi tamamla.')+'</small><small>İş bitince kazanç: ₺110 · Cüzdan: ₺'+wallet+'</small>';
     }
     return;
   }
@@ -197,6 +200,9 @@ function updateInteraction(){
       }else if(activeJob.kind==='barber'&&barberDistance<4.0){
         const labels=['MÜŞTERİNİN SAÇINI TARA','SAÇ KESİMİNİ YAP','AYNAYI GÖSTER'];
         if(activeJob.step<3)setInteraction('barberStep',labels[activeJob.step]);
+      }else if(activeJob.kind==='workshop'&&Math.hypot(p.x-jobBuildings.workshop.x,p.z-jobBuildings.workshop.z)<4.2){
+        const labels=['BİSİKLETİ İNCELE','VİDALARI SIK','ZİNCİRİ KONTROL ET','TAMİRİ TEST ET'];
+        if(activeJob.step<4)setInteraction('workshopStep',labels[activeJob.step]);
       }
     }else{
       if(postDistance<4.2)setInteraction('postOffice','POSTANEDE İŞ AL');
@@ -219,6 +225,12 @@ function startBarberJob(){
   activeJob={kind:'barber',step:0};
   refreshQuestPanel();
   showDialogue('Berber: Müşterimizin saçını sen keseceksin. Önce tara, sonra kes ve son olarak aynayı göster. İş bitince ₺90 kazanacaksın.');
+}
+function startWorkshopJob(){
+  if(activeJob)return;
+  activeJob={kind:'workshop',step:0};
+  refreshQuestPanel();
+  showDialogue('Atölye: Bir bisikletin bakıma ihtiyacı var. Bisikleti incele, vidaları sık, zinciri kontrol et ve tamiri test et. İş bitince ₺110 kazanacaksın.');
 }
 function pickUpParcel(){
   if(!activeJob||activeJob.kind!=='post'||activeJob.stage!=='pickup')return;
@@ -255,6 +267,18 @@ function completeBarberStep(){
   }else{
     const next=['Saçını tara.','Saç kesimini yap.','Aynayı müşteriye göster.'][activeJob.step];
     showDialogue('Güzel! Şimdi sıradaki adım: '+next);
+  }
+  refreshQuestPanel();
+}
+function completeWorkshopStep(){
+  if(!activeJob||activeJob.kind!=='workshop')return;
+  activeJob.step++;
+  if(activeJob.step>=4){
+    wallet+=110;activeJob=null;
+    showDialogue('Bisiklet tamir edildi ve testten geçti. Atölye işi tamamlandı; ₺110 kazandın.');
+  }else{
+    const next=['Bisikletin sorununu incele.','Gevşek vidaları sık.','Zinciri kontrol et.','Tamiri test et.'][activeJob.step];
+    showDialogue('İyi gidiyor! Sıradaki adım: '+next);
   }
   refreshQuestPanel();
 }
@@ -379,7 +403,10 @@ function interact(){
       {label:'Daha sonra',say:'Sonra gelirim.',answer:'Berber: Tamam.'}
     ]);
   }else if(mode==='workshop'){
-    showDialogue('Atölye: Şu an yeni bir görev hazırlanıyor. Burada ileride tamir işleri yapabileceksin.');
+    showDialogue('Atölye: Bir bisikletin tamire ihtiyacı var. Dört adımı tamamla, ₺110 kazan.',[
+      {label:'Tamire başla',say:'Bisikleti tamir edeceğim.',answer:'Atölye: Aletler tezgâhta.',action:()=>startWorkshopJob()},
+      {label:'Daha sonra',say:'Sonra gelirim.',answer:'Atölye: Bekleriz.'}
+    ]);
   }else if(mode==='jobPickup'){
     pickUpParcel();
   }else if(mode==='jobDeliver'){
@@ -388,6 +415,8 @@ function interact(){
     finishPostOfficeJob();
   }else if(mode==='barberStep'){
     completeBarberStep();
+  }else if(mode==='workshopStep'){
+    completeWorkshopStep();
   }else if(mode==='cashier'){
     const basketEntries=Object.entries(basket).filter(([,qty])=>qty>0);
     if(basketEntries.length){
