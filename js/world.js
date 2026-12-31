@@ -78,10 +78,19 @@ export function createWorld(scene) {
     colliders.push({type:'rect',minX:x-3.65,maxX:x+3.65,minZ:z-3.15,maxZ:z+3.15});
     return g;
   };
-  addCommunityBuilding(-42,-12,{wallColor:0xe1d2b5,roofColor:0x3c7e83,sign:'İŞ MERKEZİ'});
-  addCommunityBuilding(-43,22,{wallColor:0xd5c5a8,roofColor:0x9a5846,sign:'KAFE'});
+  addCommunityBuilding(-42,-12,{wallColor:0xe1d2b5,roofColor:0x3c7e83,sign:'POSTANE'});
+  addCommunityBuilding(-43,22,{wallColor:0xd5c5a8,roofColor:0x9a5846,sign:'BERBER'});
   addCommunityBuilding(7,-49,{wallColor:0xc6d1d0,roofColor:0x4b718c,sign:'ATÖLYE'});
-  scene.userData.workplace={x:-42,z:-7.4};
+  const barberChair=new THREE.Group();
+  const chairMat=material(0x292b35),chairMetal=material(0x8a969a);
+  const chairPart=(geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;barberChair.add(o);};
+  chairPart(new THREE.CylinderGeometry(.12,.16,.75,16),chairMetal,0,.42,0);
+  chairPart(new THREE.BoxGeometry(1.05,.22,.9),chairMat,0,.88,0);
+  chairPart(new THREE.BoxGeometry(1.05,1.15,.2),chairMat,0,1.48,-.34);
+  chairPart(new THREE.BoxGeometry(.18,.65,.85),chairMat,-.56,1.15,0);
+  chairPart(new THREE.BoxGeometry(.18,.65,.85),chairMat,.56,1.15,0);
+  barberChair.position.set(-43,0,28.5);scene.add(barberChair);
+  scene.userData.jobBuildings={postOffice:{x:-42,z:-7.7},barber:{x:-43,z:26.2},workshop:{x:7,z:-45.3}};
 
   // Araç yollarının ve görüş alanının açık kalması için çevredeki büyük yeşil tepeler kaldırıldı.
 
