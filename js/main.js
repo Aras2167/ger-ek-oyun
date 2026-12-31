@@ -93,15 +93,6 @@ function makeParcel(){
 const depotParcel=makeParcel(),carriedParcel=makeParcel();
 scene.add(depotParcel,carriedParcel);
 depotParcel.visible=false;carriedParcel.visible=false;
-const jobMarker=new THREE.Group();
-const markerRing=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,10,36),new THREE.MeshBasicMaterial({color:0xffd34e}));
-markerRing.rotation.x=-Math.PI/2;markerRing.position.y=.08;jobMarker.add(markerRing);
-const markerStem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.09,1.25,12),new THREE.MeshBasicMaterial({color:0xffd34e}));
-markerStem.position.y=.82;jobMarker.add(markerStem);
-const markerArrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.52,12),new THREE.MeshBasicMaterial({color:0xffef9a}));
-markerArrow.position.y=1.65;jobMarker.add(markerArrow);
-scene.add(jobMarker);jobMarker.visible=false;
-const deliveredPackages=[];
 function createShoppingList(){
   const items=[...groceryPool];
   for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
@@ -200,55 +191,39 @@ function updateInteraction(){
     if(Math.hypot(p.x-8,p.z+3.4)<4.5)setInteraction('homeEnter','EVE GİR');
   }
 }
-function updateJobMarker(){
-  if(!activeJob){jobMarker.visible=false;return;}
-  let point;
-  if(activeJob.stage==='pickup'||activeJob.stage==='return')point=workplace;
-  else point=deliveryRoute[activeJob.index];
-  if(!point){jobMarker.visible=false;return;}
-  jobMarker.position.set(point.x,0,point.z);
-  jobMarker.visible=true;
-}
 function startWorkShift(){
   if(activeJob)return;
   activeJob={stage:'pickup',index:0};
   depotParcel.position.set(workplace.x,.02,workplace.z);
   depotParcel.visible=true;carriedParcel.visible=false;
-  updateJobMarker();
   refreshQuestPanel();
-  showDialogue('Kargo dağıtımı başladı. Sarı işaretin yanındaki paketi al. Paketi aldıktan sonra sarı işaret seni teslimat adresine götürecek.');
+  showDialogue('İş başladı! Önce İş Merkezi’ndeki kargo paketini al. Sonra haritadaki komşu evine götür. Her teslimatta ₺60 kazanacaksın.');
 }
 function pickUpParcel(){
   if(!activeJob||activeJob.stage!=='pickup')return;
   depotParcel.visible=false;carriedParcel.visible=true;activeJob.stage='deliver';
   const target=deliveryRoute[activeJob.index];
-  updateJobMarker();
   refreshQuestPanel();
-  showDialogue('Paketi aldın. Elindeki kargoyu '+target.name+' adlı komşunun evine götür. Kapıdaki sarı işaretin yanında KARGOYU TESLİM ET düğmesine bas.');
+  showDialogue('Paketi aldın. Şimdi '+target.name+' adlı komşunun evine götür ve kapısının önünde teslim et.');
 }
 function deliverParcel(){
   if(!activeJob||activeJob.stage!=='deliver')return;
   const target=deliveryRoute[activeJob.index];
-  const delivered=makeParcel();
-  delivered.position.set(target.x,0,target.z);
-  delivered.rotation.y=playerState.player.rotation.y;
-  scene.add(delivered);deliveredPackages.push(delivered);
   wallet+=60;activeJob.index++;carriedParcel.visible=false;
   if(activeJob.index>=deliveryRoute.length){
     activeJob.stage='return';
-    showDialogue(target.name+' adlı komşuya kargoyu teslim ettin. ₺60 kazandın. Üç teslimat tamamlandı. Son olarak İş Merkezi’ne dönüp vardiyanı bitir.');
+    showDialogue(target.name+' adlı komşuya paketi teslim ettin. ₺60 kazandın. Üç teslimat da tamamlandı; vardiyanı bitirmek için İş Merkezi’ne dön.');
   }else{
     activeJob.stage='pickup';depotParcel.position.set(workplace.x,.02,workplace.z);depotParcel.visible=true;
-    showDialogue(target.name+' adlı komşuya kargoyu teslim ettin. ₺60 kazandın. Şimdi İş Merkezi’ne dönüp sıradaki paketi al.');
+    showDialogue(target.name+' adlı komşuya paketi teslim ettin ve ₺60 kazandın. Sıradaki paketi almak için İş Merkezi’ne geri dön.');
   }
-  updateJobMarker();
   refreshQuestPanel();
 }
 function finishWorkShift(){
   if(!activeJob||activeJob.stage!=='return')return;
-  activeJob=null;depotParcel.visible=false;carriedParcel.visible=false;jobMarker.visible=false;
+  activeJob=null;depotParcel.visible=false;carriedParcel.visible=false;
   refreshQuestPanel();
-  showDialogue('Vardiyan tamamlandı! Üç kargo teslimatından toplam ₺180 kazandın. Teslim ettiğin paketler komşuların kapısında kaldı.');
+  showDialogue('Vardiyan tamamlandı! Üç kargo teslimatından toplam ₺180 kazandın. İstersen yeniden iş alabilirsin.');
 }
 function returnBasketItem(name){
   if(!basket[name])return;
@@ -575,13 +550,9 @@ function animate(){
   if(insideMarket)updateMarketCustomers(delta);
   updateNeighbors(delta);
   if(carriedParcel.visible){
-    const offset=new THREE.Vector3(.34,.78,.48).applyAxisAngle(new THREE.Vector3(0,1,0),playerState.player.rotation.y);
+    const offset=new THREE.Vector3(.52,1.0,.22).applyAxisAngle(new THREE.Vector3(0,1,0),playerState.player.rotation.y);
     carriedParcel.position.set(playerState.player.position.x+offset.x,playerState.player.position.y+offset.y,playerState.player.position.z+offset.z);
     carriedParcel.rotation.y=playerState.player.rotation.y;
-  }
-  if(jobMarker.visible){
-    jobMarker.position.y=Math.sin(clock.elapsedTime*3)*.12;
-    markerArrow.rotation.y=clock.elapsedTime*.9;
   }
   updateInteraction();
   if(controls.consumeInteract())interact();
