@@ -1,8 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { createWorld } from './world.js?v=46';
 import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=19';
-import { createControls } from './controls.js?v=10';
-import { updateCamera } from './camera.js?v=8';
+import { createControls } from './controls.js?v=11';
+import { updateCamera } from './camera.js?v=9';
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91d7f5);
@@ -253,7 +253,7 @@ function finishCheckout(bagCount){
   }
   wallet-=total;totalSpent+=total;
   for(const [name,qty] of Object.entries(basket))purchasedCounts[name]=(purchasedCounts[name]||0)+qty;
-  questState=questState==='none'?'none':'return';
+  if(questState==='shopping'&&shoppingList.every(item=>countPurchased(item.name)>=item.quantity))questState='return';
   showDialogue('Kasiyer: Ödemen tamamlandı. Ürünler ₺'+subtotal+' · Poşet ('+bagCount+' adet) ₺'+(bagCount*prices.Poşet)+' · Toplam ₺'+total+'. İyi günler!',[
     {label:'Teşekkürler',say:'Teşekkür ederim, iyi günler.',answer:'Kasiyer: Güle güle!'}
   ]);
@@ -276,6 +276,7 @@ function interact(){
     setPlayerSeated(playerState,true);
     startMiniGame();
   }else if(mode==='stand'){
+    closeActivity();
     playerState.seated=false;
     setPlayerSeated(playerState,false);
     if(playerState.activity==='tv')playerState.player.position.set(492,0,496.6);

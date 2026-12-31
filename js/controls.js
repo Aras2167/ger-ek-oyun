@@ -11,7 +11,7 @@ export function createControls(renderer, playerState) {
   addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
   addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat)interactRequested=true;});
   function jump(){
-    if(playerState.onGround){playerState.velocityY=8;playerState.onGround=false;}
+    if(playerState.onGround&&!playerState.seated){playerState.velocityY=8;playerState.onGround=false;}
   }
   document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
   const viewButton=document.getElementById('viewMode');
@@ -138,7 +138,7 @@ export function createControls(renderer, playerState) {
   document.addEventListener('pointermove',moveCameraDrag,{capture:true,passive:false});
   document.addEventListener('pointerup',stopDrag,true);
   document.addEventListener('pointercancel',stopDrag,true);
-  addEventListener('blur',()=>stopDrag());
+  addEventListener('blur',()=>{stopDrag();for(const key in keys)keys[key]=false;running=false;crouchTouch=false;});
 
   return {
     getCamera(){return {yaw:cameraYaw,pitch:cameraPitch,distance:cameraDistance,firstPerson};},
