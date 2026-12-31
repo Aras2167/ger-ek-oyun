@@ -45,11 +45,11 @@ export function createWorld(scene) {
   const white = material(0xf4e8c9), pathMat = material(0xc5ad79);
   const colliders=[];
 
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(230,64), new THREE.MeshStandardMaterial({color:0x45a9c2,roughness:.35}));
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(230,128), new THREE.MeshStandardMaterial({color:0x45a9c2,roughness:.35}));
   sea.rotation.x = -Math.PI/2; sea.position.y = -5.25; scene.add(sea);
-  const island = new THREE.Mesh(new THREE.CylinderGeometry(73,78,6,128,2),grass);
+  const island = new THREE.Mesh(new THREE.CylinderGeometry(73,78,6,160,3),grass);
   island.position.y=-3; island.receiveShadow=true; scene.add(island);
-  const beach = new THREE.Mesh(new THREE.CylinderGeometry(75,79,1.5,128,2),sand);
+  const beach = new THREE.Mesh(new THREE.CylinderGeometry(75,79,1.5,160,3),sand);
   beach.position.y=-4.1; beach.receiveShadow=true; scene.add(beach);
   // Güvenli başlangıç alanı: oyuncunun doğduğu merkezde düz ve görünür zemin.
   const spawnPad=new THREE.Mesh(new THREE.CircleGeometry(8,32),grassLight);
@@ -59,21 +59,48 @@ export function createWorld(scene) {
   // Mahallede ağaç yoğunluğu azaltıldı; yerine farklı işlevlerde yeni binalar eklendi.
   const addCommunityBuilding=(x,z,{wallColor=0xd9c7a2,roofColor=0x8c5140,sign='MAHALLE'}={})=>{
     const g=new THREE.Group();
-    const wallMat=material(wallColor),roofMat=material(roofColor),frameMat=material(0x5b4030),glassMat=new THREE.MeshStandardMaterial({color:0x8bcbdc,roughness:.22});
+    const wallMat=material(wallColor,.92),roofMat=material(roofColor,.78),frameMat=material(0x5b4030,.8);
+    wallMat.map=makeSurfaceTexture('#d9cbb2','#927d62',900);wallMat.needsUpdate=true;
+    const glassMat=new THREE.MeshPhysicalMaterial({color:0x8bcbdc,roughness:.16,metalness:.08,clearcoat:1,clearcoatRoughness:.12});
     const part=(geo,mat,px,py,pz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
     part(new THREE.BoxGeometry(7,3.6,6),wallMat,0,1.8,0);
     part(new THREE.BoxGeometry(7.7,.35,6.7),roofMat,0,3.78,0);
-    part(new THREE.BoxGeometry(1.25,2.45,.12),frameMat,0,1.23,3.06);
+    part(new THREE.BoxGeometry(7.82,.16,6.82),frameMat,0,3.57,0);
+    part(new THREE.BoxGeometry(7.45,.12,6.45),material(0xf0e5d0),0,3.42,0);
+    part(new THREE.BoxGeometry(1.55,.22,.72),material(0x9a8a72),0,.11,3.28);
+    part(new THREE.BoxGeometry(1.28,2.45,.15),frameMat,0,1.23,3.06);
+    part(new THREE.BoxGeometry(1.08,2.25,.08),material(0x8a5739),0,1.2,3.15);
+    part(new THREE.BoxGeometry(.78,.72,.025),glassMat,0,1.82,3.205);
+    part(new THREE.SphereGeometry(.055,12,10),material(0xd9b56d,.35),.38,1.12,3.23);
     for(const wx of [-2.25,2.25]){
-      part(new THREE.BoxGeometry(1.35,1.05,.1),glassMat,wx,2.15,3.08);
-      part(new THREE.BoxGeometry(1.48,.12,.14),frameMat,wx,2.15,3.13);
-      part(new THREE.BoxGeometry(.12,1.15,.14),frameMat,wx,2.15,3.13);
+      part(new THREE.BoxGeometry(1.58,1.3,.16),frameMat,wx,2.15,3.08);
+      part(new THREE.BoxGeometry(1.32,1.04,.06),glassMat,wx,2.17,3.18);
+      part(new THREE.BoxGeometry(1.45,.1,.22),material(0xf2e5ce),wx,1.55,3.18);
+      part(new THREE.BoxGeometry(.1,1.12,.12),frameMat,wx,2.17,3.23);
+      part(new THREE.BoxGeometry(1.38,.09,.12),frameMat,wx,2.17,3.23);
+      part(new THREE.BoxGeometry(.12,1.18,.14),material(0xe9ddc7),wx-.72,2.16,3.18);
+      part(new THREE.BoxGeometry(.12,1.18,.14),material(0xe9ddc7),wx+.72,2.16,3.18);
     }
-    const board=part(new THREE.BoxGeometry(3.1,.62,.16),material(0x245b49),0,3.15,3.12);
-    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
-    const ctx=canvas.getContext('2d');ctx.fillStyle='#245b49';ctx.fillRect(0,0,512,128);ctx.fillStyle='#fff4d8';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign,256,66);
-    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+    for(const cx of [-3.38,3.38])part(new THREE.BoxGeometry(.18,3.48,.2),material(0xf0e2c8),cx,1.8,3.03);
+    part(new THREE.BoxGeometry(2.15,.16,1.05),roofMat,0,2.75,3.65);
+    for(const px of [-.88,.88])part(new THREE.BoxGeometry(.1,.95,.1),frameMat,px,2.25,4.05);
+    for(const lx of [-2.75,2.75]){
+      part(new THREE.BoxGeometry(.24,.34,.18),frameMat,lx,2.95,3.2);
+      const glow=new THREE.PointLight(0xffd99a,5,7,2);glow.position.set(x+lx,2.95,z+3.65);scene.add(glow);
+      part(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:0xffe2a8}),lx,2.96,3.31);
+    }
+    part(new THREE.BoxGeometry(3.1,.62,.16),material(0x245b49),0,3.15,3.12);
+    const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#245b49';ctx.fillRect(0,0,768,192);
+    ctx.strokeStyle='#d7bd83';ctx.lineWidth=9;ctx.strokeRect(9,9,750,174);
+    ctx.fillStyle='#fff4d8';ctx.font='bold 62px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign,384,99);
+    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
     const label=new THREE.Mesh(new THREE.PlaneGeometry(2.9,.5),new THREE.MeshBasicMaterial({map:tex,transparent:true}));label.position.set(0,3.15,3.215);g.add(label);
+    const forecourt=new THREE.Mesh(new THREE.BoxGeometry(9.2,.12,3.5),material(0xb7b1a3));forecourt.position.set(0,.02,5.05);forecourt.receiveShadow=true;g.add(forecourt);
+    for(const px of [-3.55,3.55]){
+      part(new THREE.BoxGeometry(.8,.38,1.05),material(0x986b4b),px,.28,5.05);
+      const shrub=part(new THREE.SphereGeometry(.42,18,14),material(px<0?0x3d824b:0x4b9657),px,.72,5.05);shrub.scale.set(1,.72,1);
+    }
     g.position.set(x,0,z);scene.add(g);
     colliders.push({type:'rect',minX:x-3.65,maxX:x+3.65,minZ:z-3.15,maxZ:z+3.15});
     return g;
@@ -107,8 +134,9 @@ export function createWorld(scene) {
     for(let i=0;i<3;i++){
       const crown=variant===1
         ? new THREE.Mesh(new THREE.SphereGeometry((1.05-i*.12)*s,32,24),leaves[(i+variant)%3])
-        : new THREE.Mesh(new THREE.ConeGeometry((1.35-i*.2)*s,1.75*s,32,4),leaves[(i+variant)%3]);
-      crown.position.y=(2+i*.72)*s; crown.castShadow=true; group.add(crown);
+        : new THREE.Mesh(new THREE.SphereGeometry((1.08-i*.13)*s,28,20),leaves[(i+variant)%3]);
+      crown.position.set((i%2===0?-.16:.16)*s,(2+i*.58)*s,(i===1?.12:0)*s);
+      crown.scale.set(1.08,.88,1.02);crown.castShadow=true;group.add(crown);
     }
     group.position.set(x,0,z); group.rotation.y=(x*13+z*7)%6; scene.add(group);
     colliders.push({type:'circle',x,z,radius:1.45*s});
@@ -684,6 +712,14 @@ export function createWorld(scene) {
   for(const side of [-1,1]){
     const line=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,52),roadLine);
     line.position.set(39+side*3.05,.095,37);line.rotation.y=2.05;scene.add(line);
+    const curb=new THREE.Mesh(new THREE.BoxGeometry(.28,.28,52),material(0xb9b9b2));
+    curb.position.set(39+side*3.62,.12,37);curb.rotation.y=2.05;curb.castShadow=true;curb.receiveShadow=true;scene.add(curb);
+    const sidewalk=new THREE.Mesh(new THREE.BoxGeometry(1.55,.16,52),material(0xc5c1b5));
+    sidewalk.position.set(39+side*4.48,.04,37);sidewalk.rotation.y=2.05;sidewalk.receiveShadow=true;scene.add(sidewalk);
+  }
+  for(let z=-23;z<25;z+=5){
+    const dash=new THREE.Mesh(new THREE.BoxGeometry(.14,.028,2.2),roadLine);
+    dash.position.set(39,.095,37+z);dash.rotation.y=2.05;scene.add(dash);
   }
   function addVehicle(kind,x,z,yaw,color){
     const group=new THREE.Group();
