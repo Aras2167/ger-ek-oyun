@@ -1,12 +1,16 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { createWorld } from './world.js?v=46';
+import { createWorld } from './world.js?v=47';
 import { createPlayer, updatePlayer, setPlayerSeated } from './player.js?v=19';
 import { createControls } from './controls.js?v=11';
-import { updateCamera } from './camera.js?v=9';
+import { updateCamera } from './camera.js?v=10';
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x91d7f5);
-scene.fog=new THREE.Fog(0x91d7f5,65,155);
+const sky=document.createElement('canvas');sky.width=2;sky.height=256;
+const skyContext=sky.getContext('2d'),skyGradient=skyContext.createLinearGradient(0,0,0,256);
+skyGradient.addColorStop(0,'#4f9fe6');skyGradient.addColorStop(.55,'#bfe6f7');
+skyContext.fillStyle=skyGradient;skyContext.fillRect(0,0,2,256);
+scene.background=new THREE.CanvasTexture(sky);scene.background.colorSpace=THREE.SRGBColorSpace;
+scene.fog=new THREE.Fog(0xbfe6f7,65,155);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
@@ -29,6 +33,8 @@ const worldColliders=createWorld(scene);
 const marketItems=scene.userData.marketItems||[];
 const marketInterior=scene.userData.marketInterior;
 const workplace=scene.userData.workplace;
+const indoorLights=scene.children.filter(object=>object.isPointLight&&object.position.x>400);
+const showIndoorLights=()=>indoorLights.forEach(light=>light.visible=Math.abs(light.position.x-playerState.player.position.x)<50);
 const playerState=createPlayer(scene);
 const controls=createControls(renderer,playerState);
 
@@ -558,6 +564,7 @@ function animate(){
   updateInteraction();
   if(controls.consumeInteract())interact();
   updateCamera(camera,playerState.player,controls,delta);
+  showIndoorLights();
   renderer.render(scene,camera);
 }
 animate();

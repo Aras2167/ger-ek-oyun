@@ -87,12 +87,12 @@ export function createWorld(scene) {
 
   function addTree(x,z,s=1,variant=0){
     const group=new THREE.Group();
-    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.2*s,.32*s,2.1*s,24,2),trunk);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.2*s,.32*s,2.1*s,12),trunk);
     stem.position.y=1.05*s; stem.castShadow=true; group.add(stem);
     for(let i=0;i<3;i++){
       const crown=variant===1
-        ? new THREE.Mesh(new THREE.SphereGeometry((1.05-i*.12)*s,32,24),leaves[(i+variant)%3])
-        : new THREE.Mesh(new THREE.ConeGeometry((1.35-i*.2)*s,1.75*s,32,4),leaves[(i+variant)%3]);
+        ? new THREE.Mesh(new THREE.SphereGeometry((1.05-i*.12)*s,18,14),leaves[(i+variant)%3])
+        : new THREE.Mesh(new THREE.ConeGeometry((1.35-i*.2)*s,1.75*s,18),leaves[(i+variant)%3]);
       crown.position.y=(2+i*.72)*s; crown.castShadow=true; group.add(crown);
     }
     group.position.set(x,0,z); group.rotation.y=(x*13+z*7)%6; scene.add(group);
@@ -109,7 +109,7 @@ export function createWorld(scene) {
     const rx=Math.cos(a)*r,rz=Math.sin(a)*r;
     const roadDx=rx-39,roadDz=rz-37,roadAlong=roadDx*Math.sin(2.05)+roadDz*Math.cos(2.05),roadAcross=roadDx*Math.cos(2.05)-roadDz*Math.sin(2.05);
     if(Math.hypot(rx+18,rz-10)<6 || (Math.abs(roadAlong)<30&&Math.abs(roadAcross)<7.5)) continue;
-    const rock=new THREE.Mesh(new THREE.SphereGeometry(.58+Math.random()*.45,28,20),stone);
+    const rock=new THREE.Mesh(new THREE.SphereGeometry(.58+Math.random()*.45,14,10),stone);
     rock.position.set(rx,.05,rz); rock.rotation.set(Math.random(),Math.random(),Math.random());
     rock.scale.set(.85+Math.random()*.5,.48+Math.random()*.35,.85+Math.random()*.5); rock.castShadow=true; scene.add(rock);
     colliders.push({type:'circle',x:rx,z:rz,radius:.18,jumpable:true,height:.72});
@@ -400,9 +400,10 @@ export function createWorld(scene) {
   const pathMaterial=material(0xc4a779);
   const neighborActors=[];
   function addPath(points){
-    const curve=new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,.035,z)));
+    const curve=new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,0,z)));
     const path=new THREE.Mesh(new THREE.TubeGeometry(curve,48,.58,7,false),pathMaterial);
-    path.receiveShadow=true;scene.add(path);
+    const normals=path.geometry.attributes.normal;for(let i=0;i<normals.count;i++)normals.setXYZ(i,0,1,0); // kenarlar koyu gorunmesin
+    path.scale.y=.06;path.position.y=.01;path.receiveShadow=true;scene.add(path);
   }
   function buildNeighborHouse(data,index){
     const house=new THREE.Group();
@@ -818,7 +819,7 @@ export function createWorld(scene) {
   for(let i=0;i<9;i++){
     const cloud=new THREE.Group();
     for(let j=0;j<4;j++){
-      const puff=new THREE.Mesh(new THREE.SphereGeometry(1.7+(j%2)*.35,32,24),cloudMaterial);
+      const puff=new THREE.Mesh(new THREE.SphereGeometry(1.7+(j%2)*.35,16,12),cloudMaterial);
       puff.position.set((j-1.5)*1.5,Math.sin(j)*.35,Math.cos(j)*.25); cloud.add(puff);
     }
     cloud.position.set(-65+i*17,25+(i%3)*4,-45-(i%2)*22);
